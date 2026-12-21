@@ -1,0 +1,24 @@
+---
+import MomentumPage from '../../../components/momentum/MomentumPage.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { momentumHub } from '../../../data/ui';
+import { localePath } from '../../../i18n';
+
+const icons = { proyectos: 'code', contribuciones: 'file', certificados: 'badge' } as const;
+---
+
+<MomentumPage title={momentumHub.title}>
+  <p class="mt-6 max-w-[56ch] text-lg text-ink-2">{momentumHub.intro}</p>
+  <ul class="mt-12 grid gap-6 md:grid-cols-3">
+    {
+      momentumHub.sections.map(({ slug, label }) => (
+        <li>
+          <a href={localePath(`/momentum/${slug}/`, 'es')} class="panel block h-full p-8 text-xl font-bold tracking-tight transition-colors hover:border-accent hover:text-accent">
+            <Icon name={icons[slug]} class="mb-12 size-9 text-accent" />
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</MomentumPage>

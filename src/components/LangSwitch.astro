@@ -1,0 +1,36 @@
+---
+import { LOCALES, type Locale } from '../data/profile';
+import { alternatePath, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+// The 404 page is served at any address, so it links to the home page instead of itself.
+const current = Astro.url.pathname.replace('/404/', '/');
+// Each language names the other one, so its own name is in the other dictionary.
+const name = (l: Locale) => t(l === 'en' ? 'es' : 'en', 'lang.switch');
+---
+
+<ul class="flex">
+  {
+    LOCALES.map((l) => (
+      <li>
+        <a
+          href={l === locale ? current : alternatePath(Astro.url.pathname, l)}
+          lang={l}
+          hreflang={l}
+          aria-label={`${l.toUpperCase()}, ${name(l)}`}
+          aria-current={l === locale ? 'true' : undefined}
+          class:list={[
+            'flex min-h-11 min-w-8 items-center justify-center text-sm uppercase hover:text-accent',
+            l === locale ? 'font-semibold' : 'text-ink-2',
+          ]}
+        >
+          {l}
+        </a>
+      </li>
+    ))
+  }
+</ul>

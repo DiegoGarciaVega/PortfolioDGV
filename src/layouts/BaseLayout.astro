@@ -1,0 +1,58 @@
+---
+import Head from './Head.astro';
+import Header, { type HeaderLink } from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { Locale } from '../data/profile';
+import { t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Replaces the site menu in the header. */
+  links?: HeaderLink[];
+}
+
+const { links, ...head } = Astro.props;
+const { locale } = head;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <Head {...head} />
+    <script is:inline>
+      // Runs before first paint, so the saved theme never flashes.
+      (() => {
+        const root = document.documentElement;
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const apply = () => {
+          let saved = null;
+          try {
+            saved = localStorage.getItem('theme');
+          } catch {}
+          root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+          root.classList.toggle('dark', saved === 'dark' || (saved !== 'light' && dark.matches));
+        };
+        root.classList.add('js');
+        apply();
+        dark.addEventListener('change', apply);
+        addEventListener('themechange', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2"
+    >
+      {t(locale, 'a11y.skip')}
+    </a>
+    <Header locale={locale} links={links} />
+    <main id="main" tabindex="-1" class="grow outline-none">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

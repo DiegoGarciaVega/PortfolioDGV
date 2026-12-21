@@ -1,0 +1,116 @@
+---
+import Case from './Case.astro';
+import Result from './Result.astro';
+import PauseButton from '../ui/PauseButton.astro';
+import type { Locale, Project } from '../../data/profile';
+import { hero, plazyqml } from '../../data/story';
+import { pick } from '../../i18n';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const [overhead, efficiency, crossover] = project.results;
+const words = { qubits: pick(plazyqml.qubits, locale), core: pick(plazyqml.core, locale), waiting: pick(hero.waiting, locale) };
+/** Position on the 4 to 24 qubit axis of the third figure. */
+const at = (qubits: number) => ((qubits - 4) / 20) * 300;
+---
+
+<Case project={project} locale={locale} problem={plazyqml.problem} idea={plazyqml.idea}>
+  <figure slot="figure" data-words={JSON.stringify(words)} class="scheduler py-5">
+    <div class="relative">
+      <canvas aria-hidden="true" class="block h-[26rem] w-full touch-pan-y"></canvas>
+      <span data-tip hidden class="pointer-events-none absolute whitespace-nowrap rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-bg"></span>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 px-5 sm:px-8 lg:px-12">
+      <PauseButton locale={locale} />
+      <label class="flex grow items-center gap-3 sm:grow-0">
+        <span class="shrink-0">{pick(plazyqml.cores, locale)}</span>
+        <input type="range" min="1" max="16" value="16" class="range min-w-0 sm:w-48" />
+        <output class="min-w-[2ch] font-semibold tabular-nums">16</output>
+      </label>
+      <label class="flex min-h-11 cursor-pointer items-center gap-3">
+        <input type="checkbox" checked class="size-5 accent-[var(--bright)]" />
+        {pick(plazyqml.gpu, locale)}
+      </label>
+      <p aria-hidden="true" class="flex gap-5 tabular-nums text-ink-2 sm:ml-auto">
+        {
+          (['waiting', 'finished'] as const).map((name) => (
+            <span>
+              <b class="mr-1 inline-block min-w-[2ch] text-right font-semibold text-ink" {...{ [`data-${name}`]: '' }}>
+                0
+              </b>
+              {pick(hero[name], locale)}
+            </span>
+          ))
+        }
+      </p>
+    </div>
+    <figcaption class="mt-3 flex flex-wrap items-center gap-x-8 gap-y-2 px-5 text-sm text-ink-2 sm:px-8 lg:px-12">
+      <span class="max-w-[75ch]">{pick(plazyqml.figure, locale)} {pick(plazyqml.simulated, locale)}</span>
+      <span class="flex items-center gap-2">
+        4
+        <span class="h-2.5 w-28 rounded-full" style="background: linear-gradient(90deg, var(--q0), var(--q1), var(--q2), var(--q3), var(--q4))"></span>
+        20 {words.qubits}
+      </span>
+    </figcaption>
+  </figure>
+
+  <div slot="results" class="mt-6 grid gap-x-12 gap-y-10 md:grid-cols-3">
+    <Result result={overhead} locale={locale} note={pick(plazyqml.overhead, locale)}>
+      <svg viewBox="0 0 300 40" class="w-full" aria-hidden="true">
+        <rect y="8" width="298.5" height="24" rx="4" fill="var(--q0)" opacity="0.45"></rect>
+        <rect x="298.5" y="2" width="1.5" height="36" fill="var(--bright)"></rect>
+      </svg>
+    </Result>
+    <Result result={efficiency} locale={locale} note={pick(plazyqml.efficiency, locale)}>
+      <svg viewBox="0 0 300 40" class="w-full" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => <rect x={i * 18.9} y="6" width="15.5" height="28" rx="3" fill="var(--q2)" class="core" style={`--i: ${i}`} />)}
+      </svg>
+    </Result>
+    <Result result={crossover} locale={locale} note={pick(plazyqml.crossover, locale)}>
+      <svg viewBox="0 0 300 44" class="w-full overflow-visible" aria-hidden="true">
+        <rect y="4" width={at(18)} height="18" rx="4" fill="var(--q0)" opacity="0.45"></rect>
+        <rect x={at(18)} y="0" width={at(20) - at(18)} height="26" rx="3" fill="var(--bright)"></rect>
+        <rect x={at(20)} y="4" width={300 - at(20)} height="18" rx="4" fill="var(--q3)"></rect>
+        <g fill="var(--ink-2)" font-size="12" text-anchor="middle">
+          <text x="3" y="41">4</text>
+          <text x={at(18)} y="41">18</text>
+          <text x={at(20)} y="41">20</text>
+          <text x="293" y="41">24</text>
+          <text x={at(11)} y="17" fill="var(--ink)" font-size="13" font-weight="600">CPU</text>
+          <text x={at(22)} y="17" fill="var(--bg)" font-size="13" font-weight="600">GPU</text>
+        </g>
+      </svg>
+    </Result>
+  </div>
+</Case>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .core {
+        transform-origin: 50% 100%;
+        transform-box: fill-box;
+        animation: grow both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 4%) entry calc(60% + var(--i) * 6%);
+      }
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0.15);
+      opacity: 0.3;
+    }
+  }
+</style>
+
+<script>
+  import { startScheduler } from '../../scripts/scheduler';
+
+  startScheduler(document.querySelector('.scheduler')!);
+</script>

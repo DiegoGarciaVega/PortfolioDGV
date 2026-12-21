@@ -1,0 +1,48 @@
+---
+import Head from './Head.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import Icon from '../components/ui/Icon.astro';
+import type { Locale } from '../data/profile';
+import { localePath, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <Head locale={locale} title={t(locale, 'meta.cv.title')} description={t(locale, 'meta.cv.description')} />
+  </head>
+  <body class="cv">
+    <div class="toolbar">
+      <a href={localePath('/', locale)} class="back">{t(locale, 'cv.backHome')}</a>
+      <div class="tools">
+        <div role="group" aria-label={t(locale, 'cv.version')} class="switch">
+          <button type="button" data-version="full" aria-pressed="true">{t(locale, 'cv.full')}</button>
+          <button type="button" data-version="short" aria-pressed="false">{t(locale, 'cv.short')}</button>
+        </div>
+        <LangSwitch locale={locale} />
+        <button type="button" id="print" class="frame"><Icon name="file" />{t(locale, 'cv.print')}</button>
+      </div>
+    </div>
+    <main id="main" class="sheet">
+      <slot />
+    </main>
+    <script>
+      // What the page shows is what prints: the 2-page version only hides the extra items.
+      const root = document.documentElement;
+      const versions = document.querySelectorAll<HTMLButtonElement>('[data-version]');
+      versions.forEach((button) =>
+        button.addEventListener('click', () => {
+          root.classList.toggle('short', button.dataset.version === 'short');
+          versions.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        }),
+      );
+      document.querySelector('#print')!.addEventListener('click', () => print());
+    </script>
+  </body>
+</html>

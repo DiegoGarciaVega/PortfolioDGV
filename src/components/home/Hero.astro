@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/photos/portrait.jpeg';
+import ExternalLink from '../ui/ExternalLink.astro';
+import Icon from '../ui/Icon.astro';
+import PauseButton from '../ui/PauseButton.astro';
+import { person, type Locale } from '../../data/profile';
+import { hero } from '../../data/story';
+import { localePath, pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const links = [
+  { href: person.links.linkedin, icon: 'linkedin', label: t(locale, 'hero.linkedin') },
+  { href: person.links.github, icon: 'github', label: t(locale, 'hero.github') },
+] as const;
+const icons = ['file', 'trophy', 'cpu'] as const;
+const counters = { 'data-running': hero.running, 'data-waiting': hero.waiting, 'data-finished': hero.finished };
+---
+
+<section id="top" aria-labelledby="name" class="hero relative -mt-[3.4rem] overflow-hidden pt-[3.4rem]">
+  <canvas aria-hidden="true" class="cluster absolute inset-0 h-full w-full"></canvas>
+  <div class="wrap relative flex min-h-[min(58rem,96svh)] flex-col justify-center pb-6 pt-10">
+    <div class="my-auto max-w-[44rem]">
+      <Image
+        src={portrait}
+        alt={person.name}
+        width={192}
+        height={192}
+        quality={85}
+        loading="eager"
+        class="size-24 rounded-full border-[3px] border-transparent object-cover object-top lg:size-28"
+        style="background: linear-gradient(115deg, #4ade80, #22d3ee, #2563eb) border-box"
+      />
+      <h1 id="name" class="mt-6 text-5xl font-bold tracking-[-0.04em]">{pick(hero.greeting, locale)}</h1>
+      <p class="mt-6 max-w-[33ch] text-xl text-ink-2">
+        <strong class="font-semibold text-accent">{pick(person.role, locale)}</strong>
+        {pick(hero.lead, locale)}
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href={localePath('/cv/', locale)} class="frame"><Icon name="briefcase" />{t(locale, 'nav.cv')}</a>
+        {
+          links.map(({ href, icon, label }) => (
+            <ExternalLink href={href} locale={locale} class="pill"><Icon name={icon} />{label}</ExternalLink>
+          ))
+        }
+      </div>
+    </div>
+    <ul class="mt-12 grid gap-x-10 gap-y-4 border-t border-rule pt-6 lg:grid-cols-3">
+      {
+        person.credentials.map((credential, i) => (
+          <li class="flex gap-3 text-[0.97rem] leading-snug">
+            <Icon name={icons[i]} class="mt-0.5 size-5 text-accent" />
+            {pick(credential, locale)}
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-6 flex items-center gap-4 text-sm text-ink-2">
+      <PauseButton locale={locale} />
+      <p>{pick(hero.cluster, locale)}</p>
+      <p aria-hidden="true" class="ml-auto hidden shrink-0 gap-5 tabular-nums md:flex">
+        {
+          Object.entries(counters).map(([name, label]) => (
+            <span>
+              <b class="mr-1 inline-block min-w-[2ch] text-right font-semibold text-ink" {...{ [name]: '' }}>
+                0
+              </b>
+              {pick(label, locale)}
+            </span>
+          ))
+        }
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    cursor: crosshair;
+  }
+
+  /* The text side stays quiet; the machine shows on the right, or below the text on a phone. */
+  .cluster {
+    mask-image: linear-gradient(95deg, transparent 47%, #000 88%), linear-gradient(transparent 2%, #000 22%, #000 62%, transparent 79%);
+    mask-composite: intersect;
+  }
+
+  @media (max-width: 1023.98px) {
+    .cluster {
+      opacity: 0.35;
+      mask-image: linear-gradient(100deg, transparent 35%, #000), linear-gradient(transparent 3%, #000 15%, #000 35%, transparent 60%);
+    }
+  }
+</style>
+
+<script>
+  import { startCluster } from '../../scripts/cluster';
+
+  startCluster(document.querySelector('.hero')!);
+</script>

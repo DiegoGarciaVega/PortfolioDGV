@@ -1,0 +1,150 @@
+---
+import type { Locale } from '../../data/profile';
+import { notes } from '../../data/story';
+import { pick } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { memory, roofline, cache } = notes;
+const QUBITS = { min: 20, max: 40, start: 30 };
+const qubits = Array.from({ length: QUBITS.max - QUBITS.min + 1 }, (_, i) => QUBITS.min + i);
+const zones = { fits: pick(memory.fits, locale), node: pick(memory.node, locale), beyond: pick(memory.beyond, locale) };
+
+/** Order in which each cell of an 8 × 8 matrix is read. */
+const cells = Array.from({ length: 64 }, (_, i) => ({ row: Math.floor(i / 8), col: i % 8 }));
+const orders = [
+  { label: cache.rows, of: ({ row, col }: (typeof cells)[number]) => row * 8 + col },
+  {
+    label: cache.blocks,
+    of: ({ row, col }: (typeof cells)[number]) => (Math.floor(row / 4) * 2 + Math.floor(col / 4)) * 16 + (row % 4) * 4 + (col % 4),
+  },
+];
+---
+
+<div class="grid gap-6 lg:grid-cols-5">
+  <article class="panel rise flex flex-col p-6 sm:p-8 lg:col-span-3 lg:p-10" data-note="memory" data-zones={JSON.stringify(zones)}>
+    <h3 class="text-xl font-bold tracking-tight">{pick(memory.title, locale)}</h3>
+    <p class="mt-3 max-w-[60ch] text-ink-2">{pick(memory.body, locale)}</p>
+    <div class="mt-8 flex flex-wrap items-baseline gap-x-5">
+      <output for="qubits" class="text-3xl font-bold tabular-nums tracking-tight text-accent" data-amount>16 GiB</output>
+      <span data-zone>{zones.fits}</span>
+    </div>
+    {/* One bar per qubit. The bars grow by the same step because the scale is logarithmic. */}
+    <div class="mt-4 flex min-h-36 grow items-end gap-[3px]" aria-hidden="true">
+      {qubits.map((n) => <span class="bar" data-n={n} data-lit={n <= QUBITS.start ? '' : undefined} style={`height: ${12 + ((n - QUBITS.min) / 20) * 88}%`} />)}
+    </div>
+    <label class="mt-4 flex items-center gap-4">
+      <span class="shrink-0">{pick(memory.label, locale)}</span>
+      <input id="qubits" type="range" min={QUBITS.min} max={QUBITS.max} value={QUBITS.start} class="range min-w-0" />
+      <output for="qubits" class="min-w-[2ch] font-semibold tabular-nums" data-count>{QUBITS.start}</output>
+    </label>
+  </article>
+
+  <article class="panel rise p-6 sm:p-8 lg:col-span-2" data-note="roofline" data-memory={pick(roofline.memory, locale)} data-compute={pick(roofline.compute, locale)}>
+    <h3 class="text-xl font-bold tracking-tight">{pick(roofline.title, locale)}</h3>
+    <p class="mt-3 text-ink-2">{pick(roofline.body, locale)}</p>
+    <svg viewBox="0 0 300 170" class="mt-6 w-full" aria-hidden="true">
+      <path d="M24 8V150H296" fill="none" stroke="var(--rule)" stroke-width="2"></path>
+      <path d="M24 150L150 34H296V150Z" fill="var(--q0)" opacity="0.14"></path>
+      <path d="M24 150L150 34H296" fill="none" stroke="var(--bright)" stroke-width="3" stroke-linejoin="round"></path>
+      <path data-drop d="M87 92V150" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 4"></path>
+      <circle data-dot cx="87" cy="92" r="8" fill="var(--ink)" stroke="var(--surface)" stroke-width="3"></circle>
+      <text x="14" y="82" fill="var(--ink-2)" font-size="12" text-anchor="middle" transform="rotate(-90 14 82)">{pick(roofline.speed, locale)}</text>
+      <text x="296" y="166" fill="var(--ink-2)" font-size="12" text-anchor="end">{pick(roofline.schematic, locale)}</text>
+    </svg>
+    <label class="mt-3 block">
+      <span class="flex flex-wrap justify-between gap-x-4">
+        {pick(roofline.label, locale)}
+        <output for="intensity" class="font-semibold text-accent" data-limit>{pick(roofline.memory, locale)}</output>
+      </span>
+      <input id="intensity" type="range" min="0" max="100" value="23" class="range mt-2" />
+    </label>
+  </article>
+
+  <article class="panel rise p-6 sm:p-8 lg:col-span-5 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:p-10">
+    <div>
+      <h3 class="text-xl font-bold tracking-tight">{pick(cache.title, locale)}</h3>
+      <p class="mt-3 max-w-[60ch] text-ink-2">{pick(cache.body, locale)}</p>
+    </div>
+    <div class="mt-7 grid grid-cols-2 gap-6 lg:mt-0">
+      {
+        orders.map(({ label, of }) => (
+          <figure>
+            <div class="grid grid-cols-8 gap-[3px]" aria-hidden="true">
+              {cells.map((cell) => (
+                <span class="cell" style={`--i: ${of(cell)}; --tone: var(--q${Math.floor(of(cell) / 16)})`} />
+              ))}
+            </div>
+            <figcaption class="mt-2 text-sm text-ink-2">{pick(label, locale)}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </article>
+
+</div>
+
+<style>
+  .bar {
+    @apply flex-1 rounded-t-[3px];
+    background: var(--raised);
+    transition: background 0.2s;
+  }
+
+  .bar[data-lit] {
+    background: var(--bright);
+  }
+
+  .cell {
+    @apply aspect-square rounded-[3px];
+    background: var(--tone);
+  }
+
+  /* Scrolling reads the matrices, one cell after another. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .cell {
+        animation: read linear both;
+        animation-timeline: view();
+        animation-range: cover calc(12% + var(--i) * 0.5%) cover calc(16% + var(--i) * 0.5%);
+      }
+    }
+  }
+
+  @keyframes read {
+    from {
+      background: var(--raised);
+    }
+  }
+</style>
+
+<script>
+  const note = (name: string) => document.querySelector<HTMLElement>(`[data-note="${name}"]`)!;
+
+  const memory = note('memory');
+  const zones = JSON.parse(memory.dataset.zones!);
+  memory.querySelector('input')!.addEventListener('input', ({ target }) => {
+    const n = Number((target as HTMLInputElement).value);
+    // 2ⁿ amplitudes × 16 bytes = 2^(n + 4) bytes
+    const power = n + 4;
+    const unit = Math.floor(power / 10);
+    memory.querySelector('[data-amount]')!.textContent = `${2 ** (power % 10)} ${['B', 'KiB', 'MiB', 'GiB', 'TiB'][unit]}`;
+    memory.querySelector('[data-count]')!.textContent = String(n);
+    memory.querySelector('[data-zone]')!.textContent = n <= 30 ? zones.fits : n <= 34 ? zones.node : zones.beyond;
+    memory.querySelectorAll<HTMLElement>('[data-n]').forEach((bar) => bar.toggleAttribute('data-lit', Number(bar.dataset.n) <= n));
+  });
+
+  const roofline = note('roofline');
+  roofline.querySelector('input')!.addEventListener('input', ({ target }) => {
+    const x = 24 + Number((target as HTMLInputElement).value) * 2.72;
+    const y = Math.max(34, 150 - ((x - 24) * 116) / 126);
+    const dot = roofline.querySelector('[data-dot]')!;
+    dot.setAttribute('cx', String(x));
+    dot.setAttribute('cy', String(y));
+    roofline.querySelector('[data-drop]')!.setAttribute('d', `M${x} ${y}V150`);
+    roofline.querySelector('[data-limit]')!.textContent = (x < 150 ? roofline.dataset.memory : roofline.dataset.compute) ?? '';
+  });
+</script>

@@ -1,0 +1,43 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import adventPoster from '../../assets/momentum/advent-of-code-poster.jpg';
+import advent from '../../assets/momentum/advent-of-code.mp4';
+import asthma from '../../assets/momentum/asthma-detection.png';
+import breakoutPoster from '../../assets/momentum/breakout-poster.jpg';
+import breakout from '../../assets/momentum/breakout.mp4';
+import lazyqml from '../../assets/momentum/lazyqml.jpg';
+import posterQcnn from '../../assets/momentum/poster-hierarchical-qcnn.jpg';
+import posterSounds from '../../assets/momentum/poster-respiratory-sounds.jpg';
+import type { LogMedia } from '../../data/learning-log';
+import { momentumHub } from '../../data/ui';
+
+interface Props {
+  media: LogMedia;
+}
+
+const { media } = Astro.props;
+const alt = momentumHub.media[media];
+const poster = async (src: ImageMetadata) => (await getImage({ src, format: 'webp' })).src;
+const videos = {
+  advent: { src: advent, width: 1920, height: 1080, poster: await poster(adventPoster) },
+  breakout: { src: breakout, width: 426, height: 240, poster: await poster(breakoutPoster) },
+};
+const images = { asthma, lazyqml, posterQcnn, posterSounds };
+---
+
+<div class="mt-6 max-w-[800px]">
+  {
+    media === 'advent' || media === 'breakout' ? (
+      <video {...videos[media]} aria-label={alt} controls loop muted playsinline preload="none" class="h-auto w-full rounded-xl border border-rule" />
+    ) : (
+      <Picture
+        src={images[media]}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={[400, 800, 1600].filter((width) => width <= images[media].width)}
+        sizes="(min-width: 800px) 800px, 100vw"
+        class="h-auto w-full rounded-xl border border-rule"
+      />
+    )
+  }
+</div>

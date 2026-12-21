@@ -1,0 +1,115 @@
+---
+import Case from './Case.astro';
+import PlatformScene from './PlatformScene.astro';
+import Result from './Result.astro';
+import type { Locale, Project } from '../../data/profile';
+import { platform } from '../../data/story';
+import { pick } from '../../i18n';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const [institutes, users] = project.results;
+const layers = (['hpc', 'containers', 'virtualization'] as const).map((id, i) => ({ id, label: platform[id], text: project.approach[i] }));
+---
+
+<Case project={project} locale={locale} problem={platform.problem} idea={platform.idea} beside="left">
+  <figure slot="figure" class="platform flex h-full flex-col justify-center p-5 sm:p-8 lg:p-10">
+    <fieldset class="switch w-fit">
+      <legend class="sr-only">{pick(platform.layer, locale)}</legend>
+      {
+        layers.map(({ id, label }, i) => (
+          <label>
+            <input type="radio" name="layer" value={id} checked={i === 0} />
+            {pick(label, locale)}
+          </label>
+        ))
+      }
+    </fieldset>
+    <PlatformScene locale={locale} />
+    <div aria-live="polite" class="min-h-[13rem] sm:min-h-[9.5rem]">
+      {layers.map(({ id, text }) => <p class={`layer layer-${id} max-w-[58ch]`}>{pick(text, locale)}</p>)}
+      <fieldset class="layer layer-virtualization mt-4">
+        <legend class="float-left mr-4 flex min-h-11 items-center text-sm">{pick(platform.users, locale)}</legend>
+        <div class="switch">
+          {
+            [1, 2, 3].map((n) => (
+              <label>
+                <input type="radio" name="users" value={String(n)} checked={n === 3} />
+                {n}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+    </div>
+  </figure>
+
+  <div slot="results" class="mt-6 grid gap-x-12 gap-y-10 md:grid-cols-2">
+    <Result result={institutes} locale={locale}>
+      <svg viewBox="0 0 300 48" class="w-full max-w-[19rem]" aria-hidden="true">
+        {
+          [0, 120].map((x) => (
+            <g>
+              {[0, 1, 2].map((i) => <rect x={x} y={2 + i * 16} width="84" height="13" rx="3" fill={`var(--q${3 - i})`} />)}
+            </g>
+          ))
+        }
+        <path d="M90 24H114" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="4 4"></path>
+      </svg>
+    </Result>
+    <Result result={users} locale={locale}>
+      <svg viewBox="0 0 300 48" class="w-full max-w-[19rem]" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round">
+        {
+          [0, 1, 2].map((i) => (
+            <g stroke={i ? 'var(--bright)' : 'var(--ink)'}>
+              <circle cx={22 + i * 46} cy="13" r="9" />
+              <path d={`M${6 + i * 46} 44c0-11 7-17 16-17s16 6 16 17`} />
+            </g>
+          ))
+        }
+      </svg>
+    </Result>
+  </div>
+</Case>
+
+<style is:global>
+  .platform .layer {
+    display: none;
+  }
+
+  .platform:has([value='hpc']:checked) .layer-hpc,
+  .platform:has([value='containers']:checked) .layer-containers,
+  .platform:has([value='virtualization']:checked) .layer-virtualization {
+    display: block;
+  }
+
+  .platform:has([value='hpc']:checked) [data-layer]:not([data-layer='hpc']),
+  .platform:has([value='containers']:checked) [data-layer]:not([data-layer='containers']),
+  .platform:has([value='virtualization']:checked) [data-layer]:not([data-layer='virtualization']) {
+    opacity: 0.35;
+  }
+
+  .platform:has([value='hpc']:checked) [data-layer='hpc'],
+  .platform:has([value='containers']:checked) [data-layer='containers'],
+  .platform:has([value='virtualization']:checked) [data-layer='virtualization'] {
+    transform: translateY(-9px);
+  }
+
+  .platform:has([name='users'][value='1']:checked) :is(.screen-2, .screen-3),
+  .platform:has([name='users'][value='2']:checked) .screen-3 {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  // Clicking a machine is a shortcut for its button.
+  const figure = document.querySelector('.platform')!;
+  figure.querySelector('svg')!.addEventListener('click', ({ target }) => {
+    const layer = (target as Element).closest<SVGGElement>('[data-layer]')?.dataset.layer;
+    if (layer) figure.querySelector<HTMLInputElement>(`input[value="${layer}"]`)!.checked = true;
+  });
+</script>

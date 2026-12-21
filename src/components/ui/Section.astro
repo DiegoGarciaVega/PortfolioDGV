@@ -1,0 +1,23 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  icon: IconName;
+  intro?: string;
+}
+
+const { id, title, icon, intro } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="wrap mt-28 lg:mt-40">
+  <h2 id={`${id}-title`} class="flex items-center gap-4 text-4xl font-bold tracking-tight">
+    <Icon name={icon} class="size-9 text-accent lg:size-12" />
+    {title}
+  </h2>
+  {intro && <p class="mt-4 max-w-[46ch] text-lg text-ink-2">{intro}</p>}
+  <div class="mt-10 lg:mt-14">
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,18 @@
+---
+import Icon, { type IconName } from '../ui/Icon.astro';
+
+interface Props {
+  id: string;
+  icon: IconName;
+  title: string;
+  /** Left out of the short, 2-page print. */
+  extra?: boolean;
+}
+
+const { id, icon, title, extra = false } = Astro.props;
+---
+
+<section id={id} class:list={[extra && 'extra']} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}><Icon name={icon} />{title}</h2>
+  <div><slot /></div>
+</section>

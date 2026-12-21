@@ -1,0 +1,16 @@
+---
+import type { Locale } from '../../data/profile';
+import { log } from '../../data/story';
+import { localePath, pick } from '../../i18n';
+
+interface Props {
+  section: keyof typeof log;
+  locale: Locale;
+}
+
+const { section, locale } = Astro.props;
+---
+
+<p class="mt-6 text-sm">
+  <a href={localePath(`/momentum/${section}/`, 'es')} hreflang="es" class="inline-block py-1 text-ink-2 underline decoration-rule underline-offset-4 transition-colors hover:text-accent">{pick(log[section], locale)}</a>
+</p>

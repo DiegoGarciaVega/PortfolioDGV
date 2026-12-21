@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LOCALES } from '../data/profile';
+import { localePath, t } from '../i18n';
+---
+
+<BaseLayout locale="en" title={t('en', 'meta.404.title')} description={t('en', 'meta.404.description')} noindex>
+  <div class="wrap space-y-20 pt-14 lg:pt-24">
+    {
+      LOCALES.map((locale, i) => {
+        const Heading = i === 0 ? 'h1' : 'h2';
+        return (
+          <section lang={locale}>
+            <Heading class="text-4xl font-bold tracking-tight">{t(locale, '404.heading')}</Heading>
+            <p class="mt-5 max-w-[56ch] text-lg text-ink-2">{t(locale, '404.body')}</p>
+            <p class="mt-8 flex flex-wrap gap-3">
+              <a href={localePath('/', locale)} class="frame">
+                {t(locale, '404.home')}
+              </a>
+              <a href={localePath('/cv/', locale)} class="pill">
+                {t(locale, '404.cv')}
+              </a>
+            </p>
+          </section>
+        );
+      })
+    }
+  </div>
+</BaseLayout>

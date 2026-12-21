@@ -1,0 +1,22 @@
+---
+import ExternalLink from '../ui/ExternalLink.astro';
+import Icon from '../ui/Icon.astro';
+import { person, type Locale } from '../../data/profile';
+import { localePath, pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { linkedin, github } = person.links;
+---
+
+<p class="max-w-[52ch] text-xl leading-relaxed text-ink-2">{pick(person.openTo, locale)}</p>
+<p class="mt-10 text-[clamp(1.15rem,4.2vw,2.6rem)] font-bold tracking-tight">
+  <ExternalLink href={linkedin} locale={locale} class="text-accent underline decoration-2 underline-offset-8 hover:decoration-4">{linkedin.replace(/^https:\/\/www\.|\/$/g, '')}</ExternalLink>
+</p>
+<div class="mt-10 flex flex-wrap gap-3">
+  <a href={localePath('/cv/', locale)} class="frame"><Icon name="briefcase" />{t(locale, 'nav.cv')}</a>
+  <ExternalLink href={github} locale={locale} class="pill"><Icon name="github" />{t(locale, 'hero.github')}</ExternalLink>
+</div>

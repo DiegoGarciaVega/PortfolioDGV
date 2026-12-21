@@ -1,0 +1,7 @@
+---
+import LogPage from '../../../components/momentum/LogPage.astro';
+import { certificates } from '../../../data/learning-log';
+import { momentumHub } from '../../../data/ui';
+---
+
+<LogPage title={momentumHub.sections[2].label} entries={certificates} />

@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import About from './About.astro';
+import CaseEnergy from './CaseEnergy.astro';
+import CasePlatform from './CasePlatform.astro';
+import CasePlazyqml from './CasePlazyqml.astro';
+import Certifications from './Certifications.astro';
+import Contact from './Contact.astro';
+import FieldNotes from './FieldNotes.astro';
+import Hero from './Hero.astro';
+import Journey from './Journey.astro';
+import MoreProjects from './MoreProjects.astro';
+import Publications from './Publications.astro';
+import Toolbox from './Toolbox.astro';
+import Section from '../ui/Section.astro';
+import type { Locale } from '../../data/profile';
+import { projects } from '../../data/visible';
+import * as story from '../../data/story';
+import { pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const project = (id: string) => projects.find((item) => item.id === id)!;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'meta.home.title')} description={t(locale, 'meta.home.description')}>
+  <Hero locale={locale} />
+  <Section id="work" icon="code" title={t(locale, 'section.work')} intro={pick(story.work.intro, locale)}>
+    <div class="space-y-10 lg:space-y-16">
+      <CasePlazyqml project={project('plazyqml')} locale={locale} />
+      <CaseEnergy project={project('energy-aware-cluster')} locale={locale} />
+      <CasePlatform project={project('research-platform')} locale={locale} />
+    </div>
+  </Section>
+  <Section id="notes" icon="bulb" title={pick(story.notes.title, locale)} intro={pick(story.notes.intro, locale)}>
+    <FieldNotes locale={locale} />
+  </Section>
+  <Section id="journey" icon="rocket" title={pick(story.journey.title, locale)} intro={pick(story.journey.intro, locale)}>
+    <Journey locale={locale} />
+  </Section>
+  <Section id="publications" icon="file" title={t(locale, 'nav.publications')} intro={pick(story.publications.intro, locale)}>
+    <Publications locale={locale} />
+  </Section>
+  <Section id="more" icon="apps" title={t(locale, 'section.moreWork')}>
+    <MoreProjects locale={locale} />
+  </Section>
+  <Section id="toolbox" icon="stack" title={pick(story.toolbox.title, locale)} intro={pick(story.toolbox.intro, locale)}>
+    <Toolbox locale={locale} />
+  </Section>
+  <Section id="certifications" icon="badge" title={t(locale, 'nav.certifications')} intro={pick(story.certificates.intro, locale)}>
+    <Certifications locale={locale} />
+  </Section>
+  <Section id="about" icon="user" title={pick(story.about.title, locale)}>
+    <About locale={locale} />
+  </Section>
+  <Section id="contact" icon="chat" title={pick(story.contact.title, locale)}>
+    <Contact locale={locale} />
+  </Section>
+</BaseLayout>

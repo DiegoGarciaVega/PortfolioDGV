@@ -1,0 +1,66 @@
+---
+interface Props {
+  /** Id of the list whose `[data-tag]` items the chips show or hide; `[data-group]` blocks hide when empty. */
+  target: string;
+  label: string;
+  all: string;
+  options: { value: string; label: string; count: number }[];
+}
+
+const { target, label, all, options } = Astro.props;
+const total = options.reduce((sum, { count }) => sum + count, 0);
+---
+
+<div role="group" aria-label={label} aria-controls={target} class="filter flex flex-wrap gap-2" data-filter={target}>
+  <button type="button" class="chip" data-value="" aria-pressed="true">{all} <span>{total}</span></button>
+  {
+    options.map(({ value, label, count }) => (
+      <button type="button" class="chip" data-value={value} aria-pressed="false">
+        {label} <span>{count}</span>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  /* `hidden` must win over the items' own display classes (flex, grid). */
+  :global([data-tag][hidden], [data-group][hidden]) {
+    display: none !important;
+  }
+
+  /* The chips need the script, so without it the full list simply shows. */
+  :global(html:not(.js)) .filter {
+    display: none;
+  }
+
+  .chip {
+    @apply inline-flex min-h-9 items-center gap-2 rounded-full border border-rule bg-surface px-3.5 text-sm font-medium transition-colors hover:border-accent;
+  }
+
+  .chip span {
+    @apply tabular-nums text-ink-2;
+  }
+
+  .chip[aria-pressed='true'] {
+    @apply border-accent bg-accent text-bg;
+  }
+
+  .chip[aria-pressed='true'] span {
+    @apply text-bg opacity-80;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((group) => {
+    const list = document.getElementById(group.dataset.filter!)!;
+    const chips = group.querySelectorAll<HTMLButtonElement>('button');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const value = chip.dataset.value;
+        chips.forEach((other) => other.setAttribute('aria-pressed', String(other === chip)));
+        list.querySelectorAll<HTMLElement>('[data-tag]').forEach((item) => (item.hidden = Boolean(value) && item.dataset.tag !== value));
+        list.querySelectorAll<HTMLElement>('[data-group]').forEach((block) => (block.hidden = !block.querySelector('[data-tag]:not([hidden])')));
+      }),
+    );
+  });
+</script>

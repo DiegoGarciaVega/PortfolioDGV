@@ -1,0 +1,261 @@
+/* The CV: a white page that prints exactly as it looks. Sizes are in points, the text width is the A4 one. */
+
+@page {
+  size: A4;
+  margin: 13mm 16mm;
+}
+
+/* The page number, in the language of the page. */
+@page english {
+  @bottom-center {
+    content: 'Diego García Vega  ·  ' counter(page) ' of ' counter(pages);
+    font: 8pt 'Onest Variable', sans-serif;
+    color: #4a5468;
+  }
+}
+
+@page spanish {
+  @bottom-center {
+    content: 'Diego García Vega  ·  ' counter(page) ' de ' counter(pages);
+    font: 8pt 'Onest Variable', sans-serif;
+    color: #4a5468;
+  }
+}
+
+html[lang='en'] {
+  page: english;
+}
+
+html[lang='es'] {
+  page: spanish;
+}
+
+body.cv {
+  --accent: #0b6079;
+  background: #fff;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+body.cv::before {
+  display: none;
+}
+
+.cv .toolbar {
+  @apply mx-auto flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule pb-3 pt-4;
+  max-width: 210mm;
+  padding-inline: clamp(1rem, 5vw, 16mm);
+}
+
+.cv .back {
+  @apply flex min-h-11 items-center font-medium text-accent hover:underline;
+}
+
+.cv .tools {
+  @apply flex flex-wrap items-center gap-x-5 gap-y-2;
+}
+
+.cv .switch {
+  @apply flex rounded-full border border-rule p-1;
+}
+
+.cv .switch button {
+  @apply min-h-9 rounded-full px-4 text-sm font-medium text-ink-2 transition-colors hover:text-ink;
+}
+
+.cv .switch [aria-pressed='true'] {
+  @apply bg-accent text-white hover:text-white;
+}
+
+.cv .sheet {
+  @apply mx-auto w-full;
+  max-width: 210mm;
+  padding: 12mm clamp(1rem, 5vw, 16mm) 20mm;
+  font-size: 9.4pt;
+  line-height: 1.31;
+}
+
+.cv .masthead {
+  padding-bottom: 8pt;
+  border-bottom: 3pt solid;
+  border-image: linear-gradient(90deg, #22c55e, #06b6d4, #2563eb) 1;
+}
+
+.cv h1 {
+  font-size: 27pt;
+  font-weight: 750;
+  line-height: 1.05;
+}
+
+.cv .role {
+  margin-top: 2pt;
+  font-size: 13pt;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.cv .facts {
+  @apply flex flex-wrap items-center gap-x-5;
+  margin-top: 5pt;
+  row-gap: 2pt;
+}
+
+.cv .facts li {
+  @apply flex items-center gap-1.5;
+}
+
+.cv .facts svg {
+  @apply size-3.5 text-accent;
+}
+
+.cv h2 {
+  @apply flex items-center text-accent;
+  gap: 6pt;
+  margin: 11pt 0 4pt;
+  font-size: 13pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.cv h2::after {
+  content: '';
+  @apply flex-1 border-t border-rule;
+}
+
+.cv h2 svg {
+  width: 13pt;
+  height: 13pt;
+}
+
+.cv h3 {
+  font-size: 10.5pt;
+  font-weight: 650;
+  break-after: avoid;
+}
+
+.cv .entry + .entry {
+  margin-top: 6pt;
+}
+
+.cv .head {
+  @apply flex items-baseline justify-between gap-x-5;
+  break-after: avoid;
+}
+
+.cv .date {
+  @apply shrink-0 font-medium tabular-nums text-accent;
+}
+
+.cv .place {
+  font-weight: 550;
+  break-after: avoid;
+}
+
+.cv .muted {
+  @apply text-ink-2;
+}
+
+.cv .bullets {
+  @apply list-outside list-disc pl-4 marker:text-accent;
+  margin-top: 2pt;
+}
+
+.cv .bullets li + li {
+  margin-top: 1.5pt;
+}
+
+.cv .papers > li {
+  @apply grid grid-cols-[1.75rem_minmax(0,1fr)];
+  margin-top: 4pt;
+}
+
+.cv .papers .number {
+  @apply font-medium tabular-nums text-accent;
+}
+
+.cv .rows {
+  @apply grid gap-x-4;
+  row-gap: 2.5pt;
+}
+
+.cv .rows dt,
+.cv .certs h3 {
+  @apply font-semibold text-accent;
+  font-size: inherit;
+}
+
+.cv .certs > div {
+  margin-bottom: 6pt;
+  break-inside: avoid;
+}
+
+.cv .certs li {
+  @apply flex items-baseline justify-between gap-3;
+}
+
+.cv .courses {
+  @apply block text-ink-2;
+  font-size: 8pt;
+}
+
+@media (min-width: 40rem), print {
+  .cv .rows {
+    grid-template-columns: 38mm minmax(0, 1fr);
+  }
+
+  .cv .certs {
+    columns: 2;
+    column-gap: 9mm;
+  }
+}
+
+.cv .keep,
+.cv .papers > li,
+.cv .entry.keep {
+  break-inside: avoid;
+}
+
+.cv p,
+.cv li {
+  orphans: 2;
+  widows: 2;
+}
+
+/* Links keep their colour on paper, so the PDF shows what can be opened. */
+.cv .sheet a {
+  @apply text-accent no-underline hover:underline;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Finger-sized rows on screen, tight ones on paper. */
+@media screen {
+  .cv .link-row a,
+  .cv .certs li {
+    padding-block: 4px;
+  }
+}
+
+/* The 2-page version for companies: on screen and on paper alike. */
+html.short .cv .extra {
+  display: none;
+}
+
+@media print {
+  /* The extra `html` outranks the site styles, whatever the loading order. */
+  html body.cv {
+    display: block;
+    min-height: 0;
+    background: none;
+  }
+
+  .cv .toolbar,
+  .cv .sr-only {
+    display: none;
+  }
+
+  .cv .sheet {
+    max-width: none;
+    padding: 0;
+  }
+}

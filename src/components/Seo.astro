@@ -1,0 +1,58 @@
+---
+import { education, person, LOCALES, type Locale } from '../data/profile';
+import { alternatePath, assetPath, pick } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Pages outside the index have no canonical pair, social card or structured data. */
+  noindex?: boolean;
+}
+
+const { locale, title, description, noindex = false } = Astro.props;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.url.pathname);
+const image = absolute(assetPath(`og-${locale}.png`));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: pick(person.role, locale),
+  url: person.links.site,
+  sameAs: [person.links.github, person.links.linkedin],
+  worksFor: { '@type': 'Organization', name: 'CSIC', url: 'https://www.csic.es/' },
+  alumniOf: education.map(({ institution }) => ({ '@type': 'CollegeOrUniversity', name: pick(institution, locale) })),
+  knowsLanguage: ['es', 'en', 'de'],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="sitemap" href={assetPath('sitemap-index.xml')} />
+{
+  noindex ? (
+    <meta name="robots" content="noindex" />
+  ) : (
+    <>
+      {LOCALES.map((l) => (
+        <link rel="alternate" hreflang={l} href={absolute(alternatePath(Astro.url.pathname, l))} />
+      ))}
+      <link rel="alternate" hreflang="x-default" href={absolute(alternatePath(Astro.url.pathname, 'en'))} />
+      <meta property="og:type" content="profile" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={title} />
+      <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_ES'} />
+      <meta property="og:locale:alternate" content={locale === 'en' ? 'es_ES' : 'en_US'} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    </>
+  )
+}
+{!canonical.endsWith('/404/') && <link rel="canonical" href={canonical} />}

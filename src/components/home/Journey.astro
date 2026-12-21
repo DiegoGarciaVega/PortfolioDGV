@@ -1,0 +1,209 @@
+---
+import Icon, { type IconName } from '../ui/Icon.astro';
+import ExternalLink from '../ui/ExternalLink.astro';
+import { education, honoursExplainer, type Locale } from '../../data/profile';
+import { awards, experience } from '../../data/visible';
+import { journey } from '../../data/story';
+import { formatDecimal, formatPeriod, pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+type Id = keyof typeof journey.text;
+const icons: Record<Id, IconName> = {
+  csic: 'briefcase',
+  cesga: 'cpu',
+  upv: 'flask',
+  'uniovi-qhpc': 'code',
+  'msc-ai': 'school',
+  'bsc-informatics': 'school',
+};
+
+const roles = experience.map(({ id, title, org, orgUrl, start, end, summary, bullets }) => ({
+  id: id as Id,
+  title,
+  place: org,
+  href: orgUrl,
+  start,
+  end,
+  role: { summary, bullets },
+}));
+const degrees = education.map(({ id, degree, institution, start, end, gpa, notes, thesis, honours }) => ({
+  id: id as Id,
+  title: degree,
+  place: institution,
+  href: undefined,
+  start,
+  end,
+  degree: { gpa, notes, thesis, honours },
+}));
+/** Joins the parts that exist as sentences, with one full stop after each. */
+const sentence = (...parts: (string | false | undefined)[]) =>
+  parts
+    .filter(Boolean)
+    .map((part) => `${String(part).replace(/\.$/, '')}.`)
+    .join(' ');
+/** Latest first. A role without an end date is the current one. */
+const steps = [
+  ...[...roles, ...degrees].map((step) => ({ ...step, sort: step.end ?? '9999' })),
+  ...awards.map(({ name, issuer, year }) => ({ award: name, place: issuer, year, sort: `${year}-06` })),
+].sort((a, b) => b.sort.localeCompare(a.sort));
+---
+
+<ol class="path relative space-y-14 pl-14 lg:pl-20">
+  {
+    steps.map((step) => (
+      <li class="step relative">
+        <span class="dot absolute -left-14 top-0 flex size-11 items-center justify-center rounded-full border border-rule bg-surface text-accent lg:-left-20 lg:size-12">
+          <Icon name={'award' in step ? 'trophy' : icons[step.id]} />
+        </span>
+        {'award' in step ? (
+          <div class="pt-2">
+            <h3 class="font-semibold">{pick(step.award, locale)}</h3>
+            <p class="flex flex-wrap gap-x-4 text-sm text-ink-2">
+              <span>{pick(step.place, locale)}</span>
+              <span class="tabular-nums">{step.year}</span>
+            </p>
+          </div>
+        ) : (
+          <div class="gap-x-12 lg:grid lg:grid-cols-[2fr_3fr]">
+            <div>
+              <h3 class="text-lg font-bold text-accent">{pick(step.title, locale)}</h3>
+              <p class="font-semibold">
+                {step.href ? (
+                  <ExternalLink href={step.href} locale={locale} class="hover:underline">
+                    {pick(step.place, locale)}
+                  </ExternalLink>
+                ) : (
+                  pick(step.place, locale)
+                )}
+              </p>
+              <p class="text-sm tabular-nums text-ink-2">{formatPeriod(step.start, step.end, locale)}</p>
+            </div>
+            <div class="mt-3 lg:mt-0">
+              <p class="max-w-[60ch] text-ink-2">{pick(journey.text[step.id], locale)}</p>
+              <details class="more mt-4">
+                <summary class="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-rule px-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent">
+                  <Icon name="down" class="chev size-4" />
+                  {pick(journey.details, locale)}
+                </summary>
+                <div class="mt-5 max-w-[66ch] space-y-3 text-ink-2">
+                  {'role' in step && (
+                    <>
+                      {step.role.summary && <p>{pick(step.role.summary, locale)}</p>}
+                      <ul class="list-outside list-disc space-y-2 pl-5 marker:text-accent">
+                        {step.role.bullets.map(({ text }) => (
+                          <li>{pick(text, locale)}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {'degree' in step && (
+                    <>
+                      {step.degree.gpa && (
+                        <p>
+                          <strong class="font-semibold text-ink">{t(locale, 'edu.gpa')}:</strong> {formatDecimal(step.degree.gpa.value, locale)}/{step.degree.gpa.scale}
+                        </p>
+                      )}
+                      {step.degree.notes.map((note) => (
+                        <p>{pick(note, locale)}</p>
+                      ))}
+                      {step.degree.thesis && (
+                        <p>
+                          <strong class="font-semibold text-ink">{t(locale, 'edu.thesis')}:</strong>{' '}
+                          {sentence(
+                            `${locale === 'en' ? step.degree.thesis.title : step.degree.thesis.titleOriginal} (${step.degree.thesis.year})`,
+                            pick(step.degree.thesis.grade, locale),
+                            pick(step.degree.thesis.note, locale),
+                            `${t(locale, 'edu.supervisors')}: ${step.degree.thesis.supervisors}`,
+                          )}
+                        </p>
+                      )}
+                      {step.degree.honours && (
+                        <>
+                          <p class="pt-2 font-semibold text-ink">{t(locale, 'section.honours')}</p>
+                          <ul class="flex flex-wrap gap-2 text-sm">
+                            {step.degree.honours.map(({ name, grade, taughtInEnglish }) => (
+                              <li class="rounded-full border border-rule bg-surface px-3 py-1">
+                                {pick(name, locale)} <span class="font-semibold tabular-nums text-accent">{formatDecimal(grade, locale)}</span>
+                                {taughtInEnglish && <span> · {t(locale, 'edu.taughtInEnglish').toLowerCase()}</span>}
+                              </li>
+                            ))}
+                          </ul>
+                          <p class="text-sm">{pick(honoursExplainer, locale)}</p>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              </details>
+            </div>
+          </div>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .path::before,
+  .path::after {
+    content: '';
+    position: absolute;
+    inset-block: 0.5rem;
+    left: 1.31rem;
+    width: 2px;
+    background: var(--rule);
+  }
+
+  /* The bright line grows with the scroll. */
+  .path::after {
+    background: linear-gradient(#4ade80, #22d3ee 30%, #2563eb);
+    transform-origin: top;
+  }
+
+  .dot {
+    z-index: 1;
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .chev {
+    transition: rotate 0.2s;
+  }
+
+  .more[open] .chev {
+    rotate: 180deg;
+  }
+
+  @media (min-width: 1024px) {
+    .path::before,
+    .path::after {
+      left: 1.45rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .path {
+        view-timeline: --path;
+      }
+
+      .path::after {
+        animation: draw linear both;
+        animation-timeline: --path;
+        animation-range: entry 60% exit 10%;
+      }
+    }
+  }
+
+  @keyframes draw {
+    from {
+      transform: scaleY(0);
+    }
+  }
+</style>

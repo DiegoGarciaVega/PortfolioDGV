@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import type { Locale } from '../../data/profile';
+import { hero } from '../../data/story';
+import { pick } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+{/* Hidden without JavaScript: nothing moves then. */}
+<button
+  type="button"
+  class="toggle-motion hidden size-11 shrink-0 items-center justify-center rounded-full border border-rule bg-raised text-ink transition-colors hover:bg-ink hover:text-bg"
+  data-pause={pick(hero.pause, locale)}
+  data-play={pick(hero.play, locale)}
+  aria-label={pick(hero.play, locale)}
+>
+  <Icon name="pause" class="size-4 fill-current" />
+  <Icon name="play" class="size-4 fill-current" />
+</button>
+
+<style is:global>
+  .js .toggle-motion {
+    display: flex;
+  }
+
+  .toggle-motion[data-playing] svg:last-child,
+  .toggle-motion:not([data-playing]) svg:first-child {
+    display: none;
+  }
+</style>

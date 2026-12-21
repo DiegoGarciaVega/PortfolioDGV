@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://diegogarciavega.github.io/PortfolioDGV/sitemap-index.xml

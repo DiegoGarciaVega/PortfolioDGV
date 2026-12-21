@@ -1,42 +1,70 @@
-# 📌 Diego García Vega - Portfolio
+# PortfolioDGV
 
-Bienvenido a mi repositorio de GitHub, donde comparto mi trayectoria, intereses, habilidades y proyectos. Aquí encontrarás información sobre mi experiencia en investigación, desarrollo de software e inteligencia artificial.
+[![CI](https://github.com/DiegoGarciaVega/PortfolioDGV/actions/workflows/ci.yml/badge.svg)](https://github.com/DiegoGarciaVega/PortfolioDGV/actions/workflows/ci.yml)
+[![Deploy](https://github.com/DiegoGarciaVega/PortfolioDGV/actions/workflows/deploy.yml/badge.svg)](https://github.com/DiegoGarciaVega/PortfolioDGV/actions/workflows/deploy.yml)
 
-## 👋 Sobre mí
-Soy Diego García Vega, un apasionado de la ciencia, la investigación y la informática. Soy Ingeniero Informático y Máster en Inteligencia Artificial, actualmente investigando en el Instituto de Productos Lácteos de Asturias (CSIC). Mi trabajo se centra en el desarrollo de herramientas digitales avanzadas para el análisis de datos ómicos en la investigación alimentaria.
+Personal site of Diego García Vega, AI Systems & HPC Engineer, in English and Spanish.
 
-## 📚 Educación
-- **Máster en Investigación en Inteligencia Artificial** - Universidad Internacional Menéndez Pelayo (2023 - 2024)
-- **Grado en Ingeniería Informática en Tecnologías de la Información (Bilingüe 🇬🇧)** - Universidad de Oviedo (2019 - 2023)
+**https://diegogarciavega.github.io/PortfolioDGV/**
 
-## 💼 Experiencia laboral
-- **Investigador | Instituto de Productos Lácteos de Asturias (CSIC)** *(Dic 2024 - Dic 2028)*
-  - Desarrollo de soluciones bioinformáticas aplicando IA y ciencia de datos.
-- **Investigador | Grupo Quantum and High Performance Computing - Universidad de Oviedo** *(Mar 2024 - Dic 2024)*
-  - Procesamiento de señales cardio-pulmonares con Machine Learning y Quantum Machine Learning.
+## Stack
 
-## 🚀 Proyectos destacados
-- **Pennylane** *(Python, PyTorch)*
-  - Librería para experimentación en Machine Learning Cuántico (QML).
-- **Proyecto Momentum - Transformación Digital IPLA**
-  - Aplicación de IA y computación de alto rendimiento en el análisis de datos en alimentos y salud.
-- **Portfolio Digital** *(Astro, Tailwind CSS)*
-  - Desarrollo de mi portafolio digital con un enfoque en diseño web y usabilidad.
+- [Astro 5](https://astro.build/), static output, no UI framework
+- Tailwind CSS 3 on top of CSS custom properties
+- TypeScript in strict mode
+- Onest variable font, self-hosted
+- Canvas simulations, inline SVG and CSS scroll-driven animations, about 8 KB of JavaScript in all
+- pnpm and Node 22
 
-## 🔧 Habilidades
-- Inteligencia Artificial & Machine Learning
-- Programación en Python, PyTorch, Pennylane
-- Computación de Alto Rendimiento (HPC)
-- Procesamiento de señales & Bioinformática
-- Desarrollo web (Astro, Tailwind CSS)
+## Content
 
-## 📢 Eventos & Publicaciones
-He participado en congresos nacionales e internacionales, como **IEEE MELECON 2024** y **SARTECO 2024**, donde expuse avances en inteligencia artificial y computación cuántica aplicada.
+Every fact on the site lives in typed files, and the pages only render them:
 
-## 📞 Contáctame
-📄 [CV](https://diegogarciavega.github.io/PortfolioDGV/cv)  
-🔗 [LinkedIn](https://www.linkedin.com/in/diegogarciavega/)  
-🐙 [GitHub](https://github.com/diegogarciavega)  
+| File | Contents |
+|---|---|
+| `src/data/profile.ts` | Experience, projects, publications, education, skills and certifications, in both languages |
+| `src/data/story.ts` | The story told on the home page, in both languages |
+| `src/data/ui.ts` | Interface strings. The type-check fails when a key is missing in one language |
+| `src/data/visible.ts` | Filters that keep pending items off the pages |
+| `src/data/learning-log.ts` | Momentum learning log, in Spanish only |
 
----
-✨ *Siempre en búsqueda de nuevos retos y oportunidades de aprendizaje.*
+The home page shows the items marked `core`. The CV adds those marked `extended`.
+
+## Routes
+
+| English | Spanish | Page |
+|---|---|---|
+| `/` | `/es/` | Home |
+| `/cv/` | `/es/cv/` | CV, designed to be printed or saved as PDF |
+| | `/es/momentum/` | Learning log of the Momentum CSIC programme |
+
+`/proyectos/`, `/contribuciones/` and `/certificados/` redirect to the learning log.
+
+## Local development
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev      # http://localhost:4321/PortfolioDGV/
+pnpm build    # type-check and build to dist/
+pnpm preview  # serve dist/
+```
+
+The social cards and PNG favicons in `public/` come from the site itself. Regenerate them after changing the name, the role or the hero:
+
+```bash
+pnpm exec playwright install chromium
+pnpm build && pnpm preview   # leave it running
+pnpm social-images           # in another terminal
+```
+
+`archive/` keeps original images that the site does not serve.
+
+## CI/CD
+
+- `ci.yml` runs on pull requests and on every branch except `main`: type-check, build, link check and Lighthouse (at least 90 for performance and 95 for accessibility, best practices and SEO, on mobile).
+- `deploy.yml` publishes `main` to GitHub Pages.
+- Dependabot proposes grouped updates every week.
+
+## Licence
+
+[MIT](LICENSE.txt)

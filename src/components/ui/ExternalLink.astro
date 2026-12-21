@@ -1,0 +1,14 @@
+---
+import type { Locale } from '../../data/profile';
+import { t } from '../../i18n';
+
+interface Props {
+  href: string;
+  locale: Locale;
+  class?: string;
+}
+
+const { href, locale, class: className = 'link' } = Astro.props;
+---
+
+<a href={href} target="_blank" rel="noopener noreferrer" class={className}><slot /><span class="sr-only">&nbsp;({t(locale, 'a11y.externalLink')})</span></a>

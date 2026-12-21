@@ -1,0 +1,98 @@
+---
+import LogLink from './LogLink.astro';
+import ExternalLink from '../ui/ExternalLink.astro';
+import Filter from '../ui/Filter.astro';
+import Icon from '../ui/Icon.astro';
+import { person, type Locale } from '../../data/profile';
+import { publications } from '../../data/visible';
+import { publications as story } from '../../data/story';
+import { pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const marks = [...publications].sort((a, b) => Number(b.firstAuthor) - Number(a.firstAuthor));
+const latest = [...publications].sort((a, b) => b.year - a.year);
+const types = (['journal', 'conference', 'poster'] as const)
+  .map((type) => ({ value: type, label: t(locale, `pub.${type}`), count: publications.filter((publication) => publication.type === type).length }))
+  .filter(({ count }) => count > 0);
+---
+
+<div class="flex flex-wrap items-center gap-x-8 gap-y-3">
+  <ul class="flex gap-2" aria-hidden="true">
+    {marks.map(({ firstAuthor }) => <li class:list={['h-9 w-7 rounded-md border-2', firstAuthor ? 'border-bright bg-bright' : 'border-ink-2']} />)}
+  </ul>
+  <p class="flex flex-wrap gap-x-6 text-sm text-ink-2" aria-hidden="true">
+    <span class="flex items-center gap-2"><i class="size-3 rounded-sm bg-bright"></i>{pick(story.first, locale)}</span>
+    <span class="flex items-center gap-2"><i class="size-3 rounded-sm border-2 border-ink-2"></i>{pick(story.coauthor, locale)}</span>
+  </p>
+</div>
+<ul class="mt-10 grid gap-6 lg:grid-cols-3">
+  {
+    publications
+      .filter(({ selected }) => selected)
+      .map(({ title, type, year, venue, authors, firstAuthor, language, links }) => {
+        const [before, after] = authors.split(person.authorName);
+        return (
+          <li class="panel rise flex flex-col p-6 lg:p-8">
+            <p class="flex flex-wrap gap-2 text-sm">
+              <span class="tag">{t(locale, `pub.${type}`)}</span>
+              {firstAuthor && <span class="tag font-medium text-accent">{t(locale, 'pub.firstAuthor')}</span>}
+              <span class="tag tabular-nums">{year}</span>
+            </p>
+            <h3 class="mt-5 text-lg font-bold leading-snug" lang={language}>{title}</h3>
+            <p class="mt-3 text-ink-2">{venue}</p>
+            <p class="mb-6 mt-3 text-sm text-ink-2">
+              {before}<strong class="font-semibold text-ink">{person.authorName}</strong>{after}
+            </p>
+            {links.map(({ href, label }) => (
+              <ExternalLink href={href} locale={locale} class="pill mt-auto w-fit">
+                <Icon name="link" />
+                {pick(label, locale)}
+                <span class="sr-only">: {title}</span>
+              </ExternalLink>
+            ))}
+          </li>
+        );
+      })
+  }
+</ul>
+<h3 class="mt-16 text-xl font-bold tracking-tight">{pick(story.list, locale)}</h3>
+<div class="mt-5">
+  <Filter target="publication-list" label={t(locale, 'filter.type')} all={t(locale, 'filter.all')} options={types} />
+</div>
+<ol id="publication-list" class="mt-6 divide-y divide-rule border-y border-rule">
+  {
+    latest.map(({ title, type, year, venue, authors, authorCount, firstAuthor, language, links, contribution }) => {
+      const [before, after] = authors.split(person.authorName);
+      return (
+        <li data-tag={type} class="gap-x-8 py-6 sm:grid sm:grid-cols-[4rem_minmax(0,1fr)]">
+          <p class="mb-1 text-sm font-medium tabular-nums text-accent sm:mb-0 sm:pt-0.5">{year}</p>
+          <div>
+            <h4 class="max-w-[70ch] font-semibold leading-snug" lang={language}>{title}</h4>
+            <p class="mt-1.5 max-w-[80ch] text-sm text-ink-2">
+              {before}<strong class="font-semibold text-ink">{person.authorName}</strong>{after}
+              {authorCount && ` (${authorCount} ${t(locale, 'pub.authorCount')})`}
+            </p>
+            <p class="mt-1 text-sm italic text-ink-2">{venue}</p>
+            {contribution && <p class="mt-2 max-w-[70ch] text-sm text-ink-2">{pick(contribution, locale)}</p>}
+            <p class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <span class="tag">{t(locale, `pub.${type}`)}</span>
+              {firstAuthor && <span class="tag font-medium text-accent">{t(locale, 'pub.firstAuthor')}</span>}
+              {language === 'es' && locale !== 'es' && <span class="tag">{t(locale, 'pub.inSpanish')}</span>}
+              {links.map(({ href, label }) => (
+                <ExternalLink href={href} locale={locale} class="link ml-2 inline-flex min-h-6 items-center font-medium">
+                  {pick(label, locale)}
+                  <span class="sr-only">: {title}</span>
+                </ExternalLink>
+              ))}
+            </p>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+<LogLink section="contribuciones" locale={locale} />

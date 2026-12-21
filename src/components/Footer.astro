@@ -1,29 +1,23 @@
 ---
-const currentYear = new Date().getFullYear()
+import ExternalLink from './ui/ExternalLink.astro';
+import { minorProjects, person, type Locale } from '../data/profile';
+import { localePath, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const source = minorProjects.find(({ id }) => id === 'portfolio')!.links[0].href;
 ---
 
-<footer
-  class="opacity-80 m-4 min-[375px]:pl-4 md:pl-0 mt-16 w-full mx-auto container lg:max-w-4xl md:max-w-2xl mb-10 flex justify-center"
->
-  <div
-    class="rounded-lg w-full max-w-screen-xl mx-auto md:flex md:items-center md:justify-between py-4"
-  >
-    <span class="text-sm sm:text-center text-zinc-800/90 dark:text-zinc-200/90"
-      >© {currentYear}
-      <a href="https://www.linkedin.com/in/diegogarciavega/" class="hover:underline">Diego García Vega</a>. Casi
-      todos los derechos reservados
-    </span>
-    <ul
-      class="flex flex-wrap items-center mt-3 text-sm font-medium dark:text-white/90 sm:mt-0"
-    >
-      <li>
-        <a href={`${import.meta.env.BASE_URL}#sobre-mi`} class="hover:underline me-4 md:me-6">Sobre mí</a>
-      </li>
-      <li>
-        <a id="contacto" href="mailto:diegogarciavega@gmail.com" class="hover:underline"
-          >Contacto</a
-        >
-      </li>
-    </ul>
+<footer class="wrap mt-28 w-full text-sm text-ink-2 lg:mt-40">
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-rule py-8">
+    <p>© {new Date().getFullYear()} {person.name}. {t(locale, 'footer.rights')}</p>
+    <p>{t(locale, 'footer.builtWith')}</p>
+    <p class="flex flex-wrap gap-x-6">
+      <ExternalLink href={source} locale={locale} class="link py-1">{t(locale, 'footer.source')}</ExternalLink>
+      <a href={localePath('/momentum/', 'es')} hreflang="es" class="link py-1">{t(locale, 'footer.momentum')}</a>
+    </p>
   </div>
 </footer>

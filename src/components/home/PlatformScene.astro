@@ -1,0 +1,126 @@
+---
+/** Isometric drawing of the CSIC platform, computed at build time. */
+import type { Locale } from '../../data/profile';
+import { platform } from '../../data/story';
+import { pick } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+type Point = [x: number, y: number, z?: number];
+type Faces = [top: string, left: string, right: string];
+
+const UNIT = 44;
+const project = (x: number, y: number, z = 0) => [(x - y) * 0.866 * UNIT, ((x + y) * 0.5 - z) * UNIT];
+const at = (...point: Point) => project(...point).map((value) => value.toFixed(1)).join();
+const poly = (points: Point[], fill: string, extra = '') => `<polygon points="${points.map((p) => at(...p)).join(' ')}" fill="${fill}" ${extra}/>`;
+const line = (points: Point[], stroke: string, width: number, extra = '') =>
+  `<polyline points="${points.map((p) => at(...p)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+/** A box and, for details, a rectangle painted on its front-left side. */
+const box = (x: number, y: number, z: number, w: number, d: number, h: number, [top, left, right]: Faces) =>
+  poly([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], left) +
+  poly([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]], right) +
+  poly([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], top);
+const front = (x: number, y: number, z: number, w: number, h: number, fill: string, extra = '') =>
+  poly([[x, y, z], [x + w, y, z], [x + w, y, z + h], [x, y, z + h]], fill, extra);
+
+const metal: Faces = ['#4a5796', '#222b59', '#323e7c'];
+const dark: Faces = ['#39446f', '#171f42', '#273159'];
+const wood: Faces = ['#8fe0fd', '#1f7fb8', '#3fa9de'];
+const boxes: Faces[] = [
+  ['#86efac', '#15803d', '#22a755'],
+  ['#67e8f9', '#0e7490', '#1398b8'],
+  ['#93b4ff', '#2747b8', '#3b63e0'],
+];
+
+let floor = box(0, 0, -0.5, 10, 8.4, 0.5, ['var(--floor)', 'var(--floor-left)', 'var(--floor-right)']);
+for (let i = 1; i < 10; i++) floor += line([[i, 0], [i, 8.4]], 'var(--floor-line)', 1.2);
+for (let i = 1; i < 8.4; i++) floor += line([[0, i], [10, i]], 'var(--floor-line)', 1.2);
+
+// Two GPU nodes joined by a direct link.
+const node = (x: number) => {
+  let art = box(x, 0.8, 0, 1.7, 1.7, 2.9, metal);
+  for (let row = 0; row < 7; row++) {
+    art += front(x + 0.15, 2.5, 0.25 + row * 0.36, 1.4, 0.24, '#151c3f');
+    for (let led = 0; led < 4; led++) art += front(x + 0.25 + led * 0.2, 2.5, 0.32 + row * 0.36, 0.1, 0.1, (row * 3 + led * 5) % 4 ? '#22d3ee' : '#4ade80');
+  }
+  const [cx, cy] = project(x + 0.85, 1.65, 2.9);
+  return `${art}<ellipse cx="${cx}" cy="${cy}" rx="30" ry="17" fill="#171f42"/><ellipse cx="${cx}" cy="${cy}" rx="10" ry="5.800" fill="#4ade80"/>`;
+};
+const link: Point[] = [[2.95, 2.3, 0.2], [4.1, 2.3, 0.2]];
+const hpc = node(1.2) + line(link, '#171f42', 10) + line(link, '#22d3ee', 4, 'class="flow"') + node(4.1);
+
+// The same container stack twice: the platform runs in two institutes.
+const container = (x: number, y: number, z: number, faces: Faces) => {
+  let art = box(x, y, z, 1.15, 2.3, 0.86, faces);
+  for (let i = 1; i < 8; i++) art += line([[x + 1.15, y + i * 0.285, z + 0.12], [x + 1.15, y + i * 0.285, z + 0.74]], 'rgb(3 7 18 / 0.28)', 2);
+  return art + line([[x + 0.57, y + 2.3, z + 0.08], [x + 0.57, y + 2.3, z + 0.78]], 'rgb(3 7 18 / 0.35)', 2);
+};
+const stack = (x: number, y: number) => boxes.map((faces, i) => container(x, y, i * 0.88, faces)).join('');
+const containers = stack(7.6, 1.2) + stack(8.3, 5.2);
+
+// One workstation and up to three screens.
+let desk = [[1.1, 5.2], [5.2, 5.2], [1.1, 6.8]].map(([x, y]) => box(x, y, 0, 0.16, 0.16, 1, dark)).join('');
+desk += box(1, 5.1, 1, 4.4, 1.9, 0.13, wood) + box(5.2, 6.8, 0, 0.16, 0.16, 1, dark);
+[0, 1, 2].forEach((i) => {
+  const x = 1.25 + i * 1.08;
+  desk += box(x + 0.38, 5.6, 1.13, 0.2, 0.2, 0.22, dark) + box(x, 5.6, 1.33, 0.96, 0.1, 0.82, dark);
+  desk += front(x + 0.07, 5.7, 1.4, 0.82, 0.68, '#0b1230') + front(x + 0.07, 5.7, 1.4, 0.82, 0.68, ['#22d3ee', '#4ade80', '#8fa8ff'][i], `class="screen screen-${i + 1}"`);
+});
+desk += box(4.6, 5.4, 1.13, 0.6, 1.2, 1.2, dark) + front(4.7, 6.6, 1.35, 0.38, 0.68, '#22d3ee');
+---
+
+<svg viewBox="-345 -118 760 552" role="img" aria-label={pick(platform.scene, locale)} class="scene w-full">
+  <g set:html={floor} />
+  <g data-layer="hpc" set:html={hpc} />
+  <g data-layer="containers" set:html={containers} />
+  <g data-layer="virtualization" set:html={desk} />
+</svg>
+
+<style is:global>
+  .scene {
+    --floor: #eef1ff;
+    --floor-left: #b9c1ea;
+    --floor-right: #cfd6f6;
+    --floor-line: #d4daf5;
+  }
+
+  .dark .scene {
+    --floor: #1a2240;
+    --floor-left: #0e1429;
+    --floor-right: #131a35;
+    --floor-line: #283157;
+  }
+
+  .scene [data-layer] {
+    cursor: pointer;
+    transition:
+      opacity 0.3s,
+      transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .scene .screen {
+    transition: opacity 0.4s;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .platform:has([value='hpc']:checked) .flow {
+      stroke-dasharray: 7 8;
+      animation: flow 0.7s linear 6;
+    }
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -15;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene [data-layer] {
+      transition: none;
+    }
+  }
+</style>

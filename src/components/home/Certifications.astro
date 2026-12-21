@@ -1,0 +1,175 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import ExternalLink from '../ui/ExternalLink.astro';
+import Filter from '../ui/Filter.astro';
+import Icon from '../ui/Icon.astro';
+import LogLink from './LogLink.astro';
+import { certifications, type Locale } from '../../data/profile';
+import { certificates as story } from '../../data/story';
+import { formatMonth, pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const since = certifications.map(({ date }) => date.slice(0, 4)).sort()[0];
+const byDate = [...certifications].sort((a, b) => b.date.localeCompare(a.date));
+const issuers = [...new Set(certifications.map(({ issuer }) => issuer))]
+  .map((issuer) => ({ value: issuer, label: issuer, count: certifications.filter((certification) => certification.issuer === issuer).length }))
+  .sort((a, b) => b.count - a.count);
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/issuers/*.{svg,png}', { eager: true });
+const logoFile: Record<string, string> = {
+  'Kaggle Learn': 'kaggle.svg',
+  'DeepLearning.AI': 'deeplearning-ai.png',
+  CSIC: 'csic.svg',
+  freeCodeCamp: 'freecodecamp.svg',
+  'Amazon Web Services': 'aws.svg',
+  'Stanford Online (edX)': 'stanford.svg',
+  'HarvardX (edX)': 'harvard.svg',
+  'NVIDIA Deep Learning Institute': 'nvidia.svg',
+  'LangChain Academy': 'langchain.svg',
+  Eviden: 'eviden.png',
+};
+/** Every logo gets about the same area, so a wide wordmark does not shout over a square one. */
+const logos = new Map(
+  await Promise.all(
+    issuers.map(async ({ value: issuer }) => {
+      const file = files[`../../assets/issuers/${logoFile[issuer]}`]?.default;
+      if (!file) return [issuer, undefined] as const;
+      const height = Math.min(36, Math.sqrt((3000 * file.height) / file.width));
+      const { src } = file.format === 'svg' ? file : await getImage({ src: file, height: 96, format: 'webp' });
+      return [issuer, { src, width: (height * file.width) / file.height, height }] as const;
+    }),
+  ),
+);
+---
+
+<div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+  <p class="flex items-baseline gap-3">
+    <span class="text-5xl font-bold leading-none tracking-tight">{certifications.length}</span>
+    <span class="text-ink-2">{pick(story.total, locale)} {since}</span>
+  </p>
+  <LogLink section="certificados" locale={locale} />
+</div>
+<div class="mt-6">
+  <Filter target="certification-list" label={t(locale, 'filter.issuer')} all={t(locale, 'filter.all')} options={issuers} />
+</div>
+
+<ul id="certification-list" class="mt-8 grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+  {
+    byDate.map(({ name, issuer, date, level, href, courses }) => {
+      const featured = level === 'core';
+      const wide = Boolean(courses);
+      const logo = logos.get(issuer);
+      const scale = wide ? 1.25 : 1;
+      const Name = featured ? 'h3' : 'p';
+      return (
+        <li data-tag={issuer} class:list={['cert rise relative flex flex-col p-4 sm:p-5', featured && 'featured', wide && 'col-span-2 sm:p-6']}>
+          <div class:list={['flex items-center', wide ? 'h-12' : 'h-10']}>
+            {logo && <img src={logo.src} alt="" width={Math.round(logo.width * scale)} height={Math.round(logo.height * scale)} loading="lazy" decoding="async" class="h-auto max-w-full" />}
+          </div>
+          <Name lang="en" class:list={['name mt-3 leading-snug', wide ? 'text-lg font-bold tracking-tight sm:text-xl' : featured ? 'font-bold' : 'text-[0.95rem] font-semibold']}>
+            {name}
+          </Name>
+          {courses && (
+            <ul class="mt-3 space-y-1 text-sm" lang="en">
+              {courses.map((course) => (
+                <li class="flex gap-2">
+                  <Icon name="check" class="tick mt-0.5 size-4 shrink-0" />
+                  {course}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p class="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4 text-xs sm:text-sm">
+            <span>
+              {issuer} · <span class="tabular-nums">{formatMonth(date, locale)}</span>
+            </span>
+            {href && (
+              <ExternalLink href={href} locale={locale} class="verify font-semibold">
+                {pick(story.verify, locale)}
+                <span class="sr-only">: {name}</span>
+              </ExternalLink>
+            )}
+          </p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  /* Framed certificates: paper tiles that stay light in both themes, so the logos keep their own colours. */
+  .cert {
+    background: #fbfaf7;
+    color: #4a5468;
+    border-radius: 0.5rem;
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.08),
+      0 12px 28px -16px rgb(15 23 42 / 0.5);
+  }
+
+  /* The mat line inside the frame. */
+  .cert::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgb(15 23 42 / 0.07);
+    border-radius: 0.3rem;
+    pointer-events: none;
+  }
+
+  .featured {
+    background:
+      linear-gradient(90deg, #22c55e, #06b6d4, #2563eb) top / 100% 4px no-repeat,
+      #fbfaf7;
+  }
+
+  .name {
+    color: #111827;
+  }
+
+  .tick,
+  .cert :global(.verify) {
+    color: #0b6079;
+  }
+
+  /* The verify link covers the whole frame. */
+  .cert :global(.verify)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  @supports selector(:has(*)) {
+    .cert :global(.verify:focus-visible) {
+      outline: none;
+    }
+
+    .cert:has(.verify:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  }
+
+  /* `translate`, not `transform`: the scroll reveal holds `transform`. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cert {
+      transition:
+        translate 0.2s,
+        box-shadow 0.2s;
+    }
+
+    .cert:has(.verify:hover),
+    .cert:has(.verify:focus-visible) {
+      translate: 0 -3px;
+      box-shadow:
+        0 0 0 1px rgb(15 23 42 / 0.1),
+        0 18px 32px -14px rgb(15 23 42 / 0.55);
+    }
+  }
+</style>

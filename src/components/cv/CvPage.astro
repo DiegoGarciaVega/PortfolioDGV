@@ -1,0 +1,264 @@
+---
+import '../../styles/cv.css';
+import CvLayout from '../../layouts/CvLayout.astro';
+import CvSection from './CvSection.astro';
+import ExternalLink from '../ui/ExternalLink.astro';
+import Icon from '../ui/Icon.astro';
+import {
+  certifications,
+  education,
+  honoursExplainer,
+  languages,
+  minorProjects,
+  person,
+  skills,
+  type Link,
+  type Locale,
+} from '../../data/profile';
+import { awards, experience, numberedPublications, projects } from '../../data/visible';
+import { formatDecimal, formatMonth, formatPeriod, pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const bare = (href: string) => href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+const addresses = [
+  { icon: 'linkedin', href: person.links.linkedin },
+  { icon: 'github', href: person.links.github },
+  { icon: 'link', href: person.links.site },
+] as const;
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+/** The address of a short link, so it can also be read on paper. */
+const linkText = ({ href, label }: Link) => (href.length < 60 ? bare(href) : pick(label, locale));
+/** Joins the parts that exist as sentences, with one full stop after each. */
+const sentence = (...parts: (string | false | undefined)[]) =>
+  parts
+    .filter(Boolean)
+    .map((part) => `${String(part).replace(/\.$/, '')}.`)
+    .join(' ');
+const issuers = [...new Set(certifications.map(({ issuer }) => issuer))];
+const allProjects = [
+  ...projects.map(({ name, period, tagline, results, stack, links }) => ({
+    name,
+    date: pick(period, locale),
+    text: sentence(
+      pick(tagline, locale),
+      `${t(locale, 'project.results')}: ${results
+        .slice(0, 2)
+        .map(({ value, label }) => `${pick(value, locale)} ${pick(label, locale)}`)
+        .join('; ')}`,
+    ),
+    stack,
+    links: links.filter(({ kind }) => kind !== 'paper'),
+  })),
+  ...minorProjects.map(({ name, year, description, stack, links }) => ({ name, date: year, text: pick(description, locale), stack, links })),
+];
+---
+
+{/* Elements marked `extra` are left out of the 2-page version. */}
+<CvLayout locale={locale}>
+  <header class="masthead">
+    <h1>{person.name}</h1>
+    <p class="role">{pick(person.role, locale)}</p>
+    <ul class="facts link-row">
+      <li>{pick(person.location, locale)}</li>
+      <li>{t(locale, 'cv.nationality')}: {pick(person.nationality, locale)}</li>
+      {
+        addresses.map(({ icon, href }) => (
+          <li>
+            <Icon name={icon} />
+            <ExternalLink href={href} locale={locale}>{bare(href)}</ExternalLink>
+          </li>
+        ))
+      }
+    </ul>
+  </header>
+
+  <CvSection id="profile" icon="user" title={t(locale, 'cv.profile')}>
+    <p>{[person.pitch, ...person.credentials].map((text) => pick(text, locale)).join(' ')}</p>
+  </CvSection>
+
+  <CvSection id="education" icon="school" title={t(locale, 'cv.education')}>
+    {
+      education.map(({ degree, institution, location, start, end, notes, gpa, honours, thesis }) => (
+        <article class:list={['entry', !honours && 'keep']}>
+          <div class="head">
+            <h3>{pick(degree, locale)}</h3>
+            <p class="date">{formatPeriod(start, end, locale)}</p>
+          </div>
+          <p class="place">
+            {sentence(pick(institution, locale), pick(location, locale), gpa && `${t(locale, 'edu.gpa')}: ${formatDecimal(gpa.value, locale)}/${gpa.scale}`)}
+          </p>
+          {notes.map((note) => (
+            <p>{pick(note, locale)}</p>
+          ))}
+          {thesis && (
+            <p class="keep">
+              <strong class="font-semibold">{t(locale, 'edu.thesis')}:</strong>{' '}
+              {sentence(
+                `${locale === 'en' ? thesis.title : thesis.titleOriginal} (${thesis.year})`,
+                pick(thesis.grade, locale),
+                pick(thesis.note, locale),
+                `${t(locale, 'edu.supervisors')}: ${thesis.supervisors}`,
+              )}
+            </p>
+          )}
+          {honours && (
+            <p class="keep extra">
+              <strong class="font-semibold">{t(locale, 'section.honours')}:</strong>{' '}
+              {sentence(
+                honours
+                  .map(({ name, grade, taughtInEnglish }) => {
+                    const details = [formatDecimal(grade, locale), taughtInEnglish && lowerFirst(t(locale, 'edu.taughtInEnglish'))];
+                    return `${pick(name, locale)} (${details.filter(Boolean).join(', ')})`;
+                  })
+                  .join('; '),
+              )}{' '}
+              <span class="muted">{pick(honoursExplainer, locale)}</span>
+            </p>
+          )}
+        </article>
+      ))
+    }
+  </CvSection>
+
+  <CvSection id="experience" icon="briefcase" title={t(locale, 'section.experience')}>
+    {
+      experience.map(({ title, start, end, org, orgUrl, unit, location, summary, bullets }) => (
+        <article class="entry">
+          <div class="head">
+            <h3>{pick(title, locale)}</h3>
+            <p class="date">{formatPeriod(start, end, locale)}</p>
+          </div>
+          <p class="place">
+            {orgUrl ? <ExternalLink href={orgUrl} locale={locale}>{pick(org, locale)}</ExternalLink> : pick(org, locale)}.{' '}
+            <span class="muted font-normal">{sentence(unit && pick(unit, locale), pick(location, locale))}</span>
+          </p>
+          {summary && <p>{pick(summary, locale)}</p>}
+          <ul class="bullets">
+            {bullets.map(({ text, level }) => (
+              <li class:list={[level === 'extended' && 'extra']}>{pick(text, locale)}</li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </CvSection>
+
+  <CvSection id="publications" icon="file" title={t(locale, 'cv.publications')}>
+    <ol class="papers">
+      {
+        numberedPublications.map(({ number, selected, authors, authorCount, year, title, language, venue, type, firstAuthor, links, contribution }) => {
+          const [before, after] = authors.split(person.authorName);
+          const facts = [
+            t(locale, `pub.${type}`),
+            firstAuthor && lowerFirst(t(locale, 'pub.firstAuthor')),
+            language === 'es' && locale !== 'es' && lowerFirst(t(locale, 'pub.inSpanish')),
+          ].filter(Boolean);
+          return (
+            <li class:list={[!selected && 'extra']}>
+              <span class="number">[{number}]</span>
+              <div>
+                {before}<strong class="font-bold">{person.authorName}</strong>{`${after}${authorCount ? ` (${authorCount} ${t(locale, 'pub.authorCount')})` : ''}. `}
+                <span class="font-semibold" lang={language}>{`${title.replace(/\.$/, '')}.`}</span>{' '}
+                {sentence(`${venue}, ${year}`, facts.join(', '))}{' '}
+                {links.map((link) => (
+                  <ExternalLink href={link.href} locale={locale}>{linkText(link)}</ExternalLink>
+                ))}
+                {contribution && <p class="muted">{pick(contribution, locale)}</p>}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </CvSection>
+
+  <CvSection id="projects" icon="code" title={t(locale, 'cv.projects')} extra>
+    {
+      allProjects.map(({ name, date, text, stack, links }) => (
+        <article class="entry keep">
+          <div class="head">
+            <h3>{pick(name, locale)}</h3>
+            {date && <p class="date">{date}</p>}
+          </div>
+          <p>{text}</p>
+          <p class="link-row muted flex flex-wrap gap-x-4">
+            <span>{stack.join(', ')}</span>
+            {links.map((link) => (
+              <ExternalLink href={link.href} locale={locale}>{linkText(link)}</ExternalLink>
+            ))}
+          </p>
+        </article>
+      ))
+    }
+  </CvSection>
+
+  <CvSection id="skills" icon="stack" title={t(locale, 'cv.skills')}>
+    <dl class="rows">
+      {
+        skills.map(({ label, items, extended = [] }) => (
+          <>
+            <dt>{pick(label, locale)}</dt>
+            <dd>
+              {items.join(', ')}
+              {extended.length > 0 && <span class="extra">{`, ${extended.join(', ')}`}</span>}
+            </dd>
+          </>
+        ))
+      }
+    </dl>
+  </CvSection>
+
+  <CvSection id="certifications" icon="badge" title={t(locale, 'nav.certifications')}>
+    <div class="certs">
+      {
+        issuers.map((issuer) => {
+          const own = certifications.filter((certification) => certification.issuer === issuer);
+          return (
+            <div class:list={[own.every(({ level }) => level === 'extended') && 'extra']}>
+              <h3>{issuer}</h3>
+              <ul>
+                {own.map(({ name, date, href, courses, level }) => (
+                  <li class:list={[level === 'extended' && 'extra']}>
+                    <span>
+                      {href ? <ExternalLink href={href} locale={locale}>{name}</ExternalLink> : name}
+                      {courses && <span class="courses extra">{courses.join(' · ')}</span>}
+                    </span>
+                    <span class="muted shrink-0 tabular-nums">{formatMonth(date, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </div>
+  </CvSection>
+
+  <CvSection id="languages" icon="book" title={t(locale, 'section.languages')}>
+    <dl class="rows keep">
+      {
+        languages.map(({ name, level, detail }) => (
+          <>
+            <dt>{pick(name, locale)}</dt>
+            <dd>{sentence(pick(level, locale), detail && pick(detail, locale))}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </CvSection>
+
+  <CvSection id="awards" icon="trophy" title={t(locale, 'section.awards')} extra>
+    {
+      awards.map(({ name, issuer, year }) => (
+        <div class="head keep">
+          <p><strong class="font-semibold">{`${pick(name, locale)}.`}</strong> <span class="muted">{pick(issuer, locale)}</span></p>
+          <p class="date">{year}</p>
+        </div>
+      ))
+    }
+  </CvSection>
+</CvLayout>

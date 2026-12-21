@@ -1,0 +1,191 @@
+@import '@fontsource-variable/onest';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #f8f8fe;
+    --glow: rgb(196 194 255 / 0.5);
+    --surface: #ffffff;
+    --raised: #eef0fb;
+    --ink: #171d2e;
+    --ink-2: #4a5468;
+    --rule: #d9dcee;
+    --accent: #0c6c85;
+    --bright: #0891b2;
+    /* One hue, light to dark: the larger the job, the stronger the colour. */
+    --q0: #96aaf9;
+    --q1: #6d8cee;
+    --q2: #4672dd;
+    --q3: #235fb4;
+    --q4: #0f4678;
+    --cell: rgb(49 46 129 / 0.07);
+    color-scheme: light;
+  }
+
+  /* Only on screens: paper is always light. */
+  @media screen {
+    .dark {
+      --bg: #030712;
+      --glow: rgb(120 119 198 / 0.3);
+      --surface: #0c1122;
+      --raised: #171e34;
+      --ink: #f4f6ff;
+      --ink-2: #adb6cc;
+      --rule: #242c45;
+      --accent: #22d3ee;
+      --bright: #22d3ee;
+      --q0: #28598f;
+      --q1: #2c77b8;
+      --q2: #2b98dc;
+      --q3: #3fbcf2;
+      --q4: #8fe0fd;
+      --cell: rgb(165 180 252 / 0.08);
+      color-scheme: dark;
+    }
+  }
+
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply relative flex min-h-svh flex-col bg-bg font-sans text-base text-ink antialiased;
+    overflow-wrap: break-word;
+  }
+
+  /* The indigo glow at the top of every page. */
+  body::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60rem] max-h-full;
+    background: radial-gradient(ellipse 80% 80% at 50% -20%, var(--glow), transparent);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto max-w-site;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .link {
+    @apply text-accent underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  .pill {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-raised px-5 py-2 font-medium transition-colors;
+  }
+
+  a.pill:hover,
+  button.pill:hover {
+    @apply border-ink bg-ink text-bg;
+  }
+
+  /* The green-to-blue frame of the original "Saber más" buttons. */
+  .frame {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-transparent px-5 py-2 font-medium transition-shadow;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(115deg, #4ade80, #22d3ee, #2563eb) border-box;
+    box-shadow: 0 8px 24px -10px rgb(37 99 235 / 0.7);
+  }
+
+  .frame:hover {
+    box-shadow: 0 10px 30px -6px rgb(37 99 235 / 0.9);
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-rule bg-raised px-2.5 py-0.5 text-sm;
+  }
+
+  .panel {
+    @apply rounded-3xl border border-rule bg-surface;
+  }
+
+  /* A row of radio buttons that looks like one switch. */
+  .switch {
+    @apply inline-flex flex-wrap rounded-full border border-rule bg-raised p-1;
+  }
+
+  .switch label {
+    @apply relative inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-medium text-ink-2 transition-colors sm:px-4 hover:text-ink;
+  }
+
+  .switch input {
+    @apply absolute inset-0 cursor-pointer opacity-0;
+  }
+
+  .switch label:has(:checked) {
+    @apply bg-ink text-bg;
+  }
+
+  .switch label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .range {
+    @apply h-6 w-full cursor-pointer;
+    accent-color: var(--bright);
+  }
+}
+
+/* Motion tied to the scroll position, so the reader drives it. */
+@keyframes rise {
+  from {
+    transform: translateY(3rem) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+
+  /* Changing the theme opens the new one as a circle from the header. */
+  [data-theme-change]::view-transition-old(root) {
+    animation: none;
+  }
+
+  [data-theme-change]::view-transition-new(root) {
+    animation: reveal 0.6s ease-in-out;
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: circle(0 at 75% 2rem);
+  }
+
+  to {
+    clip-path: circle(150vmax at 75% 2rem);
+  }
+}

@@ -1,0 +1,17 @@
+---
+import '../styles/global.css';
+import onest from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
+import Seo from '../components/Seo.astro';
+import type { ComponentProps } from 'astro/types';
+import { assetPath } from '../i18n';
+
+type Props = ComponentProps<typeof Seo>;
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href={assetPath('favicon-32.png')} sizes="32x32" type="image/png" />
+<link rel="icon" href={assetPath('favicon.svg')} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={assetPath('apple-touch-icon.png')} />
+<link rel="preload" href={onest} as="font" type="font/woff2" crossorigin />
+<Seo {...Astro.props} />

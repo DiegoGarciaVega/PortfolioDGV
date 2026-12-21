@@ -1,0 +1,17 @@
+---
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const logos = import.meta.glob<{ default: ImageMetadata }>('../../assets/logos/*.svg', { eager: true });
+/** 'Tailwind CSS' → tailwind.svg, 'PennyLane (quantum ML)' → pennylane.svg */
+const logo = logos[`../../assets/logos/${name.toLowerCase().split(' ')[0]}.svg`]?.default;
+---
+
+<span class="tag">
+  {logo && <img src={logo.src} alt="" width="16" height="16" loading="lazy" class="size-4 object-contain" />}
+  {name}</span
+>

@@ -1,0 +1,20 @@
+---
+/** One measured result: a small figure drawn from the number, the number and what it means. */
+import type { Locale, ResultFigure } from '../../data/profile';
+import { pick } from '../../i18n';
+
+interface Props {
+  result: ResultFigure;
+  locale: Locale;
+  note?: string;
+}
+
+const { result, locale, note } = Astro.props;
+---
+
+<div>
+  <div class="flex h-16 items-center"><slot /></div>
+  <p class="mt-3 text-2xl font-bold tracking-tight">{pick(result.value, locale)}</p>
+  <p class="mt-1 max-w-[38ch] text-ink-2">{pick(result.label, locale)}</p>
+  {note && <p class="mt-2 max-w-[38ch] text-sm text-ink-2">{note}</p>}
+</div>

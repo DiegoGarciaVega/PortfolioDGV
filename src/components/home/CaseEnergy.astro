@@ -1,0 +1,178 @@
+---
+import Case from './Case.astro';
+import Result from './Result.astro';
+import type { Locale, Project } from '../../data/profile';
+import { energy } from '../../data/story';
+import { pick } from '../../i18n';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const [rmse, queues, grade] = project.results;
+
+/* A simulated day: 8 nodes, 288 steps of 5 minutes. Node i works while more than i nodes are needed. */
+const NODES = 8;
+const STEPS = 288;
+const LOOKAHEAD = 18;
+const bump = (hour: number, centre: number, width: number) => Math.exp(-(((hour - centre) / width) ** 2));
+const needed = Array.from({ length: STEPS }, (_, step) => {
+  const hour = step / 12;
+  const demand = 7.4 * bump(hour, 10.8, 1.9) + 6.6 * bump(hour, 17, 2.2) + 1.2 * bump(hour, 1, 2);
+  const noise = 1.5 * Math.sin(step * 1.1) + 1.1 * Math.sin(step * 0.37 + 2);
+  return Math.max(0, Math.min(NODES, Math.round(demand + (demand > 0.6 ? noise : 0))));
+});
+const busy = (node: number, step: number) => needed[step] > node;
+
+type State = 'busy' | 'idle' | 'off';
+const policies = {
+  always: () => true,
+  timer: () => false,
+  forecast: (node: number, step: number) => needed.slice(step, step + LOOKAHEAD).some((nodes) => nodes > node),
+};
+type Policy = keyof typeof policies;
+
+const simulate = (policy: Policy) => {
+  let starts = 0;
+  const runs: { node: number; from: number; to: number; state: State }[] = [];
+  for (let node = 0; node < NODES; node++) {
+    let state: State = policy === 'always' ? 'idle' : 'off';
+    for (let step = 0; step < STEPS; step++) {
+      const previous: State = state;
+      if (busy(node, step)) state = 'busy';
+      else if (previous === 'busy') state = 'idle'; // the 300 s timer is one step
+      else if (previous === 'idle') state = policies[policy](node, step) ? 'idle' : 'off';
+      if (state === 'busy' && previous === 'off') starts++;
+      const last = runs.at(-1);
+      if (last?.node === node && last.state === state) last.to = step + 1;
+      else runs.push({ node, from: step, to: step + 1, state });
+    }
+  }
+  return { starts, runs: runs.filter((run) => run.state !== 'off') };
+};
+
+const notes = { always: energy.alwaysNote, timer: energy.timerNote, forecast: energy.forecastNote };
+const modes = (['always', 'timer', 'forecast'] as const).map((id) => ({ id, label: energy[id], note: notes[id], ...simulate(id) }));
+const hours = [0, 6, 12, 18, 24];
+---
+
+<Case project={project} locale={locale} problem={energy.problem} idea={energy.idea} beside="right">
+  <figure slot="figure" class="energy flex h-full flex-col justify-center p-5 sm:p-8 lg:p-10">
+    <fieldset class="switch w-fit">
+      <legend class="sr-only">{pick(energy.policy, locale)}</legend>
+      {
+        modes.map(({ id, label }) => (
+          <label>
+            <input type="radio" name="policy" value={id} checked={id === 'forecast'} />
+            {pick(label, locale)}
+          </label>
+        ))
+      }
+    </fieldset>
+    <svg viewBox="-4 0 584 262" class="mt-7 w-full overflow-visible" aria-hidden="true">
+      {Array.from({ length: NODES }, (_, node) => <rect y={node * 28} width="576" height="22" rx="5" class="off" />)}
+      {
+        modes.map(({ id, runs }) => (
+          <g class={`mode mode-${id}`}>
+            {runs.map(({ node, from, to, state }) => <rect x={from * 2} y={node * 28} width={(to - from) * 2} height="22" class={state} />)}
+          </g>
+        ))
+      }
+      <g class="axis">
+        {hours.map((hour) => <text x={hour * 24} y="250">{`${hour}:00`}</text>)}
+      </g>
+    </svg>
+    <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      {
+        (['busy', 'idle', 'off'] as const).map((state) => (
+          <li class="flex items-center gap-2">
+            <svg viewBox="0 0 14 14" class="size-3.5" aria-hidden="true">
+              <rect x="1" y="1" width="12" height="12" rx="3" class={state} />
+            </svg>
+            {pick(energy[state], locale)}
+          </li>
+        ))
+      }
+    </ul>
+    <div aria-live="polite" class="mt-5 min-h-[7.5rem] sm:min-h-[5.5rem]">
+      {
+        modes.map(({ id, note, starts }) => (
+          <p class={`mode mode-${id} max-w-[52ch]`}>
+            {pick(note, locale)} <b class="font-semibold tabular-nums">{starts}</b> {pick(energy.starts, locale)}.
+          </p>
+        ))
+      }
+    </div>
+    <figcaption class="text-sm text-ink-2">{pick(energy.figure, locale)}</figcaption>
+  </figure>
+
+  <div slot="results" class="mt-6 grid gap-x-12 gap-y-10 md:grid-cols-3">
+    <Result result={rmse} locale={locale} note={pick(energy.error, locale)}>
+      <svg viewBox="0 0 300 56" class="w-full" aria-hidden="true" font-size="12">
+        <rect width="300" height="18" rx="4" fill="var(--q0)" opacity="0.45"></rect>
+        <text x="8" y="13.5" fill="var(--ink)">{pick(energy.baseline, locale)}</text>
+        <rect y="26" width={300 / 12} height="18" rx="4" fill="var(--bright)"></rect>
+        <rect x={300 / 12} y="26" width={300 / 5 - 300 / 12} height="18" rx="4" fill="var(--bright)" opacity="0.4"></rect>
+        <text x={300 / 5 + 8} y="39.5" fill="var(--ink)">{pick(energy.lstm, locale)}</text>
+      </svg>
+    </Result>
+    <Result result={queues} locale={locale}>
+      <svg viewBox="0 0 300 44" class="w-full" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => <circle cx={14 + i * 33} cy="22" r="12" fill={i < 7 ? 'var(--bright)' : 'none'} stroke={i < 7 ? 'none' : 'var(--ink-2)'} stroke-width="1.5" />)}
+      </svg>
+    </Result>
+    <Result result={grade} locale={locale}>
+      <svg viewBox="0 0 300 44" class="w-full" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => <rect x={i * 30.2} y="12" width="26" height="20" rx="4" fill="var(--q2)" />)}
+      </svg>
+    </Result>
+  </div>
+</Case>
+
+<style>
+  .energy .busy {
+    fill: var(--bright);
+  }
+
+  .energy .idle {
+    fill: var(--q0);
+    opacity: 0.75;
+  }
+
+  .energy .off {
+    fill: none;
+    stroke: var(--rule);
+  }
+
+  .axis text {
+    fill: var(--ink-2);
+    font-size: 13px;
+    text-anchor: middle;
+  }
+
+  @media (max-width: 639.98px) {
+    .axis text {
+      font-size: 22px;
+    }
+  }
+
+  .axis text:first-child {
+    text-anchor: start;
+  }
+
+  .axis text:last-child {
+    text-anchor: end;
+  }
+
+  .mode {
+    display: none;
+  }
+
+  .energy:has([value='always']:checked) .mode-always,
+  .energy:has([value='timer']:checked) .mode-timer,
+  .energy:has([value='forecast']:checked) .mode-forecast {
+    display: block;
+  }
+</style>

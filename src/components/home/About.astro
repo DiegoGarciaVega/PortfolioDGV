@@ -1,0 +1,55 @@
+---
+import { Picture } from 'astro:assets';
+import photo from '../../assets/photos/about.jpeg';
+import { languages, type Locale } from '../../data/profile';
+import { about } from '../../data/story';
+import { pick, t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="grid items-center gap-12 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem] lg:gap-20">
+  <div class="space-y-5 text-lg leading-relaxed">
+    {about.paragraphs.map((paragraph) => <p class="max-w-[56ch]">{pick(paragraph, locale)}</p>)}
+    <dl class="flex flex-wrap gap-x-10 gap-y-4 pt-4 text-base" aria-label={t(locale, 'section.languages')}>
+      {
+        languages.map(({ name, level, detail }) => (
+          <div class="max-w-xs">
+            <dt class="font-semibold text-accent">{pick(name, locale)}</dt>
+            <dd class="text-ink-2">{pick(level, locale)}</dd>
+            {detail && <dd class="mt-1 text-sm text-ink-2">{pick(detail, locale)}</dd>}
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <Picture
+    src={photo}
+    alt={pick(about.photo, locale)}
+    formats={['avif', 'webp']}
+    widths={[400, 800]}
+    sizes="(min-width: 1024px) 384px, 320px"
+    class="photo mx-auto aspect-square h-auto w-full max-w-xs rounded-3xl border border-rule bg-raised object-cover p-2 md:max-w-none"
+  />
+</div>
+
+<style is:global>
+  .photo {
+    rotate: 3deg;
+    transition: rotate 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .photo:hover {
+    rotate: -2deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo {
+      transition: none;
+    }
+  }
+</style>
