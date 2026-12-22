@@ -13,7 +13,7 @@ const { locale } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} class="short">
   <head>
     <Head locale={locale} title={t(locale, 'meta.cv.title')} description={t(locale, 'meta.cv.description')} />
   </head>
@@ -22,8 +22,8 @@ const { locale } = Astro.props;
       <a href={localePath('/', locale)} class="back">{t(locale, 'cv.backHome')}</a>
       <div class="tools">
         <div role="group" aria-label={t(locale, 'cv.version')} class="switch">
-          <button type="button" data-version="full" aria-pressed="true">{t(locale, 'cv.full')}</button>
-          <button type="button" data-version="short" aria-pressed="false">{t(locale, 'cv.short')}</button>
+          <button type="button" data-version="short" aria-pressed="true">{t(locale, 'cv.short')}</button>
+          <button type="button" data-version="full" aria-pressed="false">{t(locale, 'cv.full')}</button>
         </div>
         <LangSwitch locale={locale} />
         <button type="button" id="print" class="frame"><Icon name="file" />{t(locale, 'cv.print')}</button>
@@ -33,7 +33,7 @@ const { locale } = Astro.props;
       <slot />
     </main>
     <script>
-      // What the page shows is what prints: the 2-page version only hides the extra items.
+      // What the page shows is what prints: the 2-page version (the default) only hides the extra items.
       const root = document.documentElement;
       const versions = document.querySelectorAll<HTMLButtonElement>('[data-version]');
       versions.forEach((button) =>

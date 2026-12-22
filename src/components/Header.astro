@@ -1,6 +1,7 @@
 ---
 import LangSwitch from './LangSwitch.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import ExternalLink from './ui/ExternalLink.astro';
 import Icon from './ui/Icon.astro';
 import { person, type Locale } from '../data/profile';
 import { localePath, t } from '../i18n';
@@ -17,7 +18,8 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const sections = ['work', 'notes', 'journey', 'publications', 'certifications', 'about', 'contact'] as const;
+/** Field notes, toolbox, education and about stay on the page and in the footer. */
+const sections = ['experience', 'work', 'publications', 'certifications', 'contact'] as const;
 const { links = [
   ...sections.map((id) => ({ href: localePath(`/#${id}`, locale), label: t(locale, `nav.${id}`) })),
   { href: localePath('/cv/', locale), label: t(locale, 'nav.cv') },
@@ -28,6 +30,10 @@ const { links = [
   <div class="bar mx-auto flex w-full max-w-[1140px] flex-wrap items-center gap-x-1 rounded-[1.6rem] px-2 sm:px-3 nav:w-fit nav:flex-nowrap">
     <a href={localePath('/', locale)} class="flex min-h-11 items-center px-2 font-semibold hover:text-accent nav:mr-3">{person.name}</a>
     <div class="ml-auto flex items-center nav:order-last nav:ml-1">
+      {/* Phones keep the bar on one row; the hero shows LinkedIn on the first screen there. */}
+      <ExternalLink href={person.links.linkedin} locale={locale} class="hidden size-11 items-center justify-center hover:text-accent sm:flex">
+        <Icon name="linkedin" class="size-5" /><span class="sr-only">{t(locale, 'hero.linkedin')}</span>
+      </ExternalLink>
       <LangSwitch locale={locale} />
       <ThemeToggle locale={locale} />
       <button

@@ -9,10 +9,16 @@ interface Props {
 
 const { locale } = Astro.props;
 const source = minorProjects.find(({ id }) => id === 'portfolio')!.links[0].href;
+/** The home sections that are not in the menu. */
+const more = (['notes', 'toolbox', 'education', 'about'] as const).map((id) => ({ href: localePath(`/#${id}`, locale), label: t(locale, `nav.${id}`) }));
 ---
 
 <footer class="wrap mt-28 w-full text-sm text-ink-2 lg:mt-40">
-  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-rule py-8">
+  <nav aria-label={t(locale, 'footer.alsoHere')} class="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-rule pt-8">
+    <span class="font-medium text-ink">{t(locale, 'footer.alsoHere')}</span>
+    {more.map(({ href, label }) => <a href={href} class="link py-1">{label}</a>)}
+  </nav>
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-8">
     <p>© {new Date().getFullYear()} {person.name}. {t(locale, 'footer.rights')}</p>
     <p>{t(locale, 'footer.builtWith')}</p>
     <p class="flex flex-wrap gap-x-6">

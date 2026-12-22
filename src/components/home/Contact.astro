@@ -2,6 +2,7 @@
 import ExternalLink from '../ui/ExternalLink.astro';
 import Icon from '../ui/Icon.astro';
 import { person, type Locale } from '../../data/profile';
+import { contact } from '../../data/story';
 import { localePath, pick, t } from '../../i18n';
 
 interface Props {
@@ -13,6 +14,7 @@ const { linkedin, github } = person.links;
 ---
 
 <p class="max-w-[52ch] text-xl leading-relaxed text-ink-2">{pick(person.openTo, locale)}</p>
+<p class="mt-6 max-w-[52ch] text-xl font-semibold leading-relaxed">{pick(contact.cta, locale)}</p>
 <p class="mt-10 text-[clamp(1.15rem,4.2vw,2.6rem)] font-bold tracking-tight">
   <ExternalLink href={linkedin} locale={locale} class="text-accent underline decoration-2 underline-offset-8 hover:decoration-4">{linkedin.replace(/^https:\/\/www\.|\/$/g, '')}</ExternalLink>
 </p>

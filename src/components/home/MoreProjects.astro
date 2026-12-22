@@ -6,7 +6,6 @@ import breakoutPoster from '../../assets/momentum/breakout-poster.jpg';
 import breakout from '../../assets/momentum/breakout.mp4';
 import ExternalLink from '../ui/ExternalLink.astro';
 import Icon from '../ui/Icon.astro';
-import LogLink from './LogLink.astro';
 import InlineList from '../ui/InlineList.astro';
 import { minorProjects, type Locale } from '../../data/profile';
 import { more } from '../../data/story';
@@ -59,7 +58,6 @@ const projects = [...minorProjects].sort((a, b) => Number(b.id in videos) - Numb
     ))
   }
 </ul>
-<LogLink section="proyectos" locale={locale} />
 
 <style>
   .video[data-playing] .play {

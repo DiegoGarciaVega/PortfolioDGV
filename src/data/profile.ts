@@ -136,6 +136,8 @@ export interface SkillGroup {
   items: string[];
   /** CV only. */
   extended?: string[];
+  /** The items shown in Selected work or Experience. The home page lists them first. */
+  proven: string[];
 }
 
 export interface Certification {
@@ -191,25 +193,30 @@ export const person = {
     en: 'Spanish (EU)',
     es: 'Española (UE)',
   } satisfies Localized,
-  /** Short proof points shown under the pitch. Sentences, not big numbers. */
+  /** Short proof points shown under the hero. Sentences, not big numbers. */
   credentials: [
     {
-      en: 'First author in The Journal of Supercomputing (2025) and at the Euro-Par 2024 workshops.',
-      es: 'Primer autor en The Journal of Supercomputing (2025) y en los workshops de Euro-Par 2024.',
+      en: 'A container platform built at CSIC and already replicated at a second CSIC institute.',
+      es: 'Una plataforma de contenedores construida en el CSIC y ya replicada en un segundo instituto del CSIC.',
     },
     {
-      en: '10 Honours (Matrícula de Honor) in Informatics Engineering, including Systems Administration and Informatics Infrastructure.',
-      es: '10 Matrículas de Honor en Ingeniería Informática, entre ellas Administración de Sistemas e Infraestructura Informática.',
+      en: 'First author in The Journal of Supercomputing (2025): a parallel CPU/GPU engine with under 0.5% overhead.',
+      es: 'Primer autor en The Journal of Supercomputing (2025): un motor paralelo CPU/GPU con menos de un 0,5 % de sobrecarga.',
     },
     {
       en: 'Visiting researcher at CESGA in 2026: FinisTerrae III supercomputer and Qmio quantum computer.',
       es: 'Investigador visitante en el CESGA en 2026: supercomputador FinisTerrae III y ordenador cuántico Qmio.',
     },
   ] satisfies Localized[],
+  /** The three-sentence profile at the top of the CV. */
+  cvProfile: {
+    en: 'AI Systems & HPC Engineer who builds the infrastructure under AI and scientific workloads: schedulers, clusters, container platforms and virtualized GPU servers. At CSIC, I am turning standalone research machines into shared services, including a container platform now running at two institutes. First author of pLazyQML (The Journal of Supercomputing, 2025), a CPU/GPU execution engine with under 0.5% overhead.',
+    es: 'Ingeniero de Sistemas de IA y HPC que construye la infraestructura sobre la que se ejecutan las cargas de IA y científicas: planificadores, clústeres, plataformas de contenedores y servidores GPU virtualizados. En el CSIC convierto máquinas de investigación independientes en servicios compartidos, entre ellos una plataforma de contenedores que ya funciona en dos institutos. Primer autor de pLazyQML (The Journal of Supercomputing, 2025), un motor de ejecución CPU/GPU con menos de un 0,5 % de sobrecarga.',
+  } satisfies Localized,
   /** Shown in the contact section. */
   openTo: {
-    en: 'I am most interested in AI systems, MLOps and HPC/cloud infrastructure engineering: making AI and scientific workloads run efficiently and reproducibly on real infrastructure. Happy to talk about roles and research collaborations in these areas.',
-    es: 'Me interesa sobre todo la ingeniería de sistemas de IA, MLOps e infraestructura HPC/cloud: que las cargas de IA y científicas se ejecuten de forma eficiente y reproducible sobre infraestructura real. Encantado de hablar de puestos y colaboraciones de investigación en estas áreas.',
+    en: 'I am most interested in AI systems, MLOps, platform engineering and HPC/cloud infrastructure: making AI and scientific workloads run efficiently and reproducibly on real infrastructure. Happy to talk about roles and research collaborations in these areas.',
+    es: 'Me interesa sobre todo la ingeniería de sistemas de IA, MLOps, ingeniería de plataformas e infraestructura HPC/cloud: que las cargas de IA y científicas se ejecuten de forma eficiente y reproducible sobre infraestructura real. Encantado de hablar de puestos y colaboraciones de investigación en estas áreas.',
   } satisfies Localized,
   links: {
     github: 'https://github.com/DiegoGarciaVega',
@@ -272,13 +279,6 @@ export const experience: Role[] = [
       {
         level: 'core',
         text: {
-          en: 'Designing a managed HPC service out of a research group’s standalone GPU servers: SLURM scheduling with per-job isolation, GPU allocation and fair-share accounting, shared NFS storage, unified identity and a single access point. Roll-out in progress; the EESSI software stack (CernVM-FS) and MPI/MKL tuning come next.',
-          es: 'Diseño de un servicio HPC gestionado a partir de los servidores GPU independientes de un grupo de investigación: planificación con SLURM (aislamiento por trabajo, asignación de GPU y reparto equitativo), almacenamiento compartido NFS, identidad unificada y un único punto de acceso. Despliegue en curso; los siguientes pasos son la pila de software EESSI (CernVM-FS) y el ajuste de MPI/MKL.',
-        },
-      },
-      {
-        level: 'core',
-        text: {
           en: 'Built a reusable, declaratively defined container platform for self-hosted open-source services (Docker, TLS reverse proxy, versioned images, persistent volumes and a single self-service portal) on CSIC’s OpenNebula cloud; already replicated at a second CSIC institute (INCAR).',
           es: 'Construcción de una plataforma de contenedores reutilizable y definida de forma declarativa para servicios de código abierto autoalojados (Docker, proxy inverso con TLS, imágenes versionadas, volúmenes persistentes y un portal único de autoservicio) en la nube OpenNebula del CSIC; ya replicada en un segundo instituto del CSIC (INCAR).',
         },
@@ -291,10 +291,17 @@ export const experience: Role[] = [
         },
       },
       {
-        level: 'extended',
+        level: 'core',
         text: {
           en: 'Shipped internal web apps as Docker images (Django, Gunicorn, PostgreSQL), including a seminar-attendance system in production and a chemical-inventory app with PubChem REST integration and role-based access; replaced a paid SaaS booking tool with a self-hosted LibreBooking instance.',
           es: 'Puesta en marcha de aplicaciones web internas empaquetadas como imágenes Docker (Django, Gunicorn, PostgreSQL), entre ellas un sistema de registro de seminarios en producción y una aplicación de inventario químico integrada con la API REST de PubChem y con control de acceso por roles; sustitución de una herramienta SaaS de pago por una instancia autoalojada de LibreBooking.',
+        },
+      },
+      {
+        level: 'core',
+        text: {
+          en: 'Designing a managed HPC service out of a research group’s standalone GPU servers: SLURM scheduling with per-job isolation, GPU allocation and fair-share accounting, shared NFS storage, unified identity and a single access point. Roll-out in progress; the EESSI software stack (CernVM-FS) and MPI/MKL tuning come next.',
+          es: 'Diseño de un servicio HPC gestionado a partir de los servidores GPU independientes de un grupo de investigación: planificación con SLURM (aislamiento por trabajo, asignación de GPU y reparto equitativo), almacenamiento compartido NFS, identidad unificada y un único punto de acceso. Despliegue en curso; los siguientes pasos son la pila de software EESSI (CernVM-FS) y el ajuste de MPI/MKL.',
         },
       },
       {
@@ -305,7 +312,7 @@ export const experience: Role[] = [
         },
       },
       {
-        level: 'core',
+        level: 'extended',
         text: {
           en: 'Applied statistics and explainable ML (sPLS-DA/DIABLO, SHAP, multivariate confidence regions) to multi-modal research data, including a 16-laboratory international study (INFOGEST) published in Food Research International (2026).',
           es: 'Aplicación de estadística y ML explicable (sPLS-DA/DIABLO, SHAP, regiones de confianza multivariantes) a datos de investigación multimodales, incluido un estudio internacional con 16 laboratorios (INFOGEST) publicado en Food Research International (2026).',
@@ -448,11 +455,56 @@ export const experience: Role[] = [
 
 export const projects: Project[] = [
   {
+    id: 'research-platform',
+    name: { en: 'Research computing platform at CSIC', es: 'Plataforma de computación científica en el CSIC' },
+    tagline: {
+      en: 'From shared standalone machines to managed services: SLURM cluster, container platform and GPU virtualization',
+      es: 'De máquinas compartidas sin gestión a servicios gestionados: clúster SLURM, plataforma de contenedores y virtualización de GPU',
+    },
+    role: { en: 'Design and implementation', es: 'Diseño e implantación' },
+    period: { en: '2025 – ongoing', es: '2025 – en curso' },
+    status: 'in-progress',
+    featured: true,
+    problem: {
+      en: 'Researchers used a few powerful machines directly, competing for resources, running out of memory and installing software ad hoc, and depended on paid SaaS tools for everyday work.',
+      es: 'El personal usaba directamente unas pocas máquinas potentes, compitiendo por los recursos, quedándose sin memoria e instalando software sin criterio común, y dependía de herramientas SaaS de pago para el trabajo diario.',
+    },
+    approach: [
+      {
+        en: 'HPC: SLURM with job isolation, GPU allocation and fair-share accounting over two 256 GiB GPU nodes (RTX 2080 Ti and RTX 3070), shared NFS storage and a Mellanox direct link; EESSI software stack planned. Roll-out in progress.',
+        es: 'HPC: SLURM con aislamiento de trabajos, asignación de GPU y reparto equitativo sobre dos nodos GPU de 256 GiB (RTX 2080 Ti y RTX 3070), almacenamiento NFS compartido y un enlace directo Mellanox; pila EESSI prevista. Despliegue en curso.',
+      },
+      {
+        en: 'Containers: declaratively defined Docker services behind a TLS reverse proxy, with a self-service portal; replicated at a second CSIC institute.',
+        es: 'Contenedores: servicios Docker definidos de forma declarativa tras un proxy inverso con TLS y con un portal de autoservicio; replicados en un segundo instituto del CSIC.',
+      },
+      {
+        en: 'Virtualization: Proxmox VE with PCIe GPU passthrough turns one 128 GB workstation into one to three isolated desktops on demand.',
+        es: 'Virtualización: Proxmox VE con PCIe passthrough de la GPU convierte una estación de 128 GB en entre uno y tres escritorios aislados bajo demanda.',
+      },
+    ],
+    results: [
+      {
+        value: { en: '2', es: '2' },
+        label: { en: 'CSIC institutes running the container platform', es: 'institutos del CSIC usan la plataforma de contenedores' },
+        source: 'Memoria Anual 2026, sección 4.2',
+      },
+      {
+        value: { en: '1 → 3', es: '1 → 3' },
+        label: { en: 'concurrent users on a single GPU workstation', es: 'usuarios simultáneos en una sola estación con GPU' },
+        source: 'Memoria Anual 2025, sección 3.1.4',
+      },
+    ],
+    stack: ['SLURM', 'NFS', 'Linux', 'Docker', 'Reverse proxy & TLS', 'OpenNebula', 'Proxmox VE', 'PCIe passthrough'],
+    links: [],
+    diagram: 'research-platform',
+  },
+  {
     id: 'plazyqml',
     name: { en: 'pLazyQML', es: 'pLazyQML' },
     tagline: {
-      en: 'Parallel execution engine for benchmarking quantum-ML models on CPUs and GPUs',
-      es: 'Motor de ejecución paralela para comparar modelos de QML en CPU y GPU',
+      en: 'Memory-aware parallel engine that schedules quantum-ML simulations across CPU cores and a GPU',
+      es: 'Motor de ejecución paralela consciente de la memoria que reparte simulaciones de QML entre núcleos de CPU y una GPU',
     },
     role: { en: 'Creator and first author', es: 'Creador y primer autor' },
     period: { en: '2024–2025', es: '2024–2025' },
@@ -557,51 +609,6 @@ export const projects: Project[] = [
       // TODO(diego): link the thesis if it is in the University of Oviedo repository (RUO).
     ],
     diagram: 'slurm-power',
-  },
-  {
-    id: 'research-platform',
-    name: { en: 'Research computing platform at CSIC', es: 'Plataforma de computación científica en el CSIC' },
-    tagline: {
-      en: 'From shared standalone machines to managed services: SLURM cluster, container platform and GPU virtualization',
-      es: 'De máquinas compartidas sin gestión a servicios gestionados: clúster SLURM, plataforma de contenedores y virtualización de GPU',
-    },
-    role: { en: 'Design and implementation', es: 'Diseño e implantación' },
-    period: { en: '2025 – ongoing', es: '2025 – en curso' },
-    status: 'in-progress',
-    featured: true,
-    problem: {
-      en: 'Researchers used a few powerful machines directly, competing for resources, running out of memory and installing software ad hoc, and depended on paid SaaS tools for everyday work.',
-      es: 'El personal usaba directamente unas pocas máquinas potentes, compitiendo por los recursos, quedándose sin memoria e instalando software sin criterio común, y dependía de herramientas SaaS de pago para el trabajo diario.',
-    },
-    approach: [
-      {
-        en: 'HPC: SLURM with job isolation, GPU allocation and fair-share accounting over two 256 GiB GPU nodes (RTX 2080 Ti and RTX 3070), shared NFS storage and a Mellanox direct link; EESSI software stack planned. Roll-out in progress.',
-        es: 'HPC: SLURM con aislamiento de trabajos, asignación de GPU y reparto equitativo sobre dos nodos GPU de 256 GiB (RTX 2080 Ti y RTX 3070), almacenamiento NFS compartido y un enlace directo Mellanox; pila EESSI prevista. Despliegue en curso.',
-      },
-      {
-        en: 'Containers: declaratively defined Docker services behind a TLS reverse proxy, with a self-service portal; replicated at a second CSIC institute.',
-        es: 'Contenedores: servicios Docker definidos de forma declarativa tras un proxy inverso con TLS y con un portal de autoservicio; replicados en un segundo instituto del CSIC.',
-      },
-      {
-        en: 'Virtualization: Proxmox VE with PCIe GPU passthrough turns one 128 GB workstation into one to three isolated desktops on demand.',
-        es: 'Virtualización: Proxmox VE con PCIe passthrough de la GPU convierte una estación de 128 GB en entre uno y tres escritorios aislados bajo demanda.',
-      },
-    ],
-    results: [
-      {
-        value: { en: '2', es: '2' },
-        label: { en: 'CSIC institutes running the container platform', es: 'institutos del CSIC usan la plataforma de contenedores' },
-        source: 'Memoria Anual 2026, sección 4.2',
-      },
-      {
-        value: { en: '1 → 3', es: '1 → 3' },
-        label: { en: 'concurrent users on a single GPU workstation', es: 'usuarios simultáneos en una sola estación con GPU' },
-        source: 'Memoria Anual 2025, sección 3.1.4',
-      },
-    ],
-    stack: ['SLURM', 'NFS', 'Linux', 'Docker', 'Reverse proxy & TLS', 'OpenNebula', 'Proxmox VE', 'PCIe passthrough'],
-    links: [],
-    diagram: 'research-platform',
   },
 ];
 
@@ -844,24 +851,28 @@ export const skills: SkillGroup[] = [
     id: 'hpc',
     label: { en: 'HPC & performance', es: 'HPC y rendimiento' },
     items: ['SLURM', 'OpenMP', 'MPI', 'CUDA', 'NVIDIA MPS', 'Python multiprocessing', 'Strong & weak scaling', 'Roofline model', 'Linux'],
+    proven: ['SLURM', 'CUDA', 'NVIDIA MPS', 'Python multiprocessing', 'Strong & weak scaling', 'Roofline model', 'Linux'],
   },
   {
     id: 'infra',
     label: { en: 'Infrastructure & DevOps', es: 'Infraestructura y DevOps' },
     items: ['Docker', 'Docker Compose', 'Reverse proxy & TLS', 'Proxmox VE', 'OpenNebula', 'NFS', 'GitHub Actions', 'CI/CD', 'PyPI packaging'],
     extended: ['Git'],
+    proven: ['Docker', 'Reverse proxy & TLS', 'Proxmox VE', 'OpenNebula', 'NFS', 'GitHub Actions', 'PyPI packaging'],
   },
   {
     id: 'ai',
     label: { en: 'AI & ML', es: 'IA y ML' },
     items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'XGBoost', 'PennyLane (quantum ML)', 'LangGraph', 'LangChain', 'Ollama (local LLMs)', 'RAG (Chroma)', 'YOLO', 'OpenCV', 'SHAP'],
     extended: ['myQLM', 'Amazon Bedrock', 'Streamlit'],
+    proven: ['PyTorch', 'PennyLane (quantum ML)', 'scikit-learn', 'XGBoost', 'YOLO', 'SHAP'],
   },
   {
     id: 'languages-data',
     label: { en: 'Languages & data', es: 'Lenguajes y datos' },
     items: ['Python', 'C++17', 'Bash', 'SQL', 'R', 'TypeScript', 'pandas', 'NumPy', 'SciPy', 'PostgreSQL', 'Django'],
     extended: ['JavaScript', 'Matplotlib', 'Seaborn', 'Astro', 'Tailwind CSS'],
+    proven: ['Python', 'Django', 'PostgreSQL'],
   },
 ];
 

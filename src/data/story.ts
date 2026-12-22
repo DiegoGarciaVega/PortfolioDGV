@@ -9,9 +9,14 @@ import type { Localized } from './profile';
 
 export const hero = {
   greeting: { en: "I'm Diego García Vega", es: 'Soy Diego García Vega' },
+  headline: {
+    en: 'I build the infrastructure that makes AI and scientific computing fast and reproducible.',
+    es: 'Construyo la infraestructura que hace que la IA y la computación científica sean rápidas y reproducibles.',
+  },
+  /** Follows the job title. */
   lead: {
-    en: 'in Asturias, Spain. I make AI and scientific computing run fast and reproducibly, from a single GPU workstation to a supercomputer.',
-    es: 'en Asturias, España. Hago que la IA y la computación científica funcionen de forma rápida y reproducible, desde una estación con GPU hasta un supercomputador.',
+    en: "at CSIC, the Spanish National Research Council, in Asturias, Spain. I turn a research institute's standalone machines into shared services: a SLURM cluster, a container platform that a second institute already runs, and GPU desktops on demand.",
+    es: 'en el CSIC, el Consejo Superior de Investigaciones Científicas, en Asturias, España. Convierto las máquinas sueltas de un instituto de investigación en servicios compartidos: un clúster SLURM, una plataforma de contenedores que ya usa un segundo instituto y escritorios con GPU bajo demanda.',
   },
   cluster: {
     en: 'This background is a small simulated cluster: move the pointer or tap to send it jobs.',
@@ -150,8 +155,12 @@ export const notes = {
 } as const;
 
 export const journey = {
-  title: { en: 'Journey', es: 'Trayectoria' },
-  intro: {
+  experienceIntro: {
+    en: 'What I have built, starting with the current role.',
+    es: 'Lo que he construido, empezando por el puesto actual.',
+  },
+  educationTitle: { en: 'Education and background', es: 'Formación y trayectoria' },
+  educationIntro: {
     en: 'From an experiment on the Space Station to a supercomputer.',
     es: 'De un experimento en la Estación Espacial a un supercomputador.',
   },
@@ -192,7 +201,8 @@ export const publications = {
   },
   first: { en: 'First author', es: 'Primer autor' },
   coauthor: { en: 'Co-author', es: 'Coautor' },
-  list: { en: 'Every publication', es: 'Todas las publicaciones' },
+  /** {n} is the number of publications. */
+  showAll: { en: 'Show all {n} publications', es: 'Ver las {n} publicaciones' },
 } satisfies Record<string, Localized>;
 
 export const more = {
@@ -206,6 +216,8 @@ export const toolbox = {
     en: 'From the models down to the machines they run on.',
     es: 'De los modelos a las máquinas en las que se ejecutan.',
   },
+  proven: { en: 'Used in the work above', es: 'Usadas en el trabajo de arriba' },
+  also: { en: 'Also used', es: 'También he usado' },
 } satisfies Record<string, Localized>;
 
 export const certificates = {
@@ -214,15 +226,10 @@ export const certificates = {
     es: 'De las matemáticas que hay detrás de los modelos a la nube que los ejecuta.',
   },
   verify: { en: 'Verify', es: 'Verificar' },
+  /** {n} is the number of certifications. */
+  showAll: { en: 'Show all {n} certifications', es: 'Ver las {n} certificaciones' },
   /** Followed by the year of the first one. */
   total: { en: 'courses and certifications since', es: 'cursos y certificaciones desde' },
-} satisfies Record<string, Localized>;
-
-/** Quiet links from each section to the part of the Momentum learning log that belongs to it. */
-export const log = {
-  proyectos: { en: 'Learning notes on some of these projects (in Spanish)', es: 'Evidencias de aprendizaje de algunos proyectos' },
-  contribuciones: { en: 'Reflections on this research (in Spanish)', es: 'Reflexiones sobre estas contribuciones' },
-  certificados: { en: 'Reflections on some of them (in Spanish)', es: 'Reflexiones sobre algunas de ellas' },
 } satisfies Record<string, Localized>;
 
 export const about = {
@@ -242,4 +249,8 @@ export const about = {
 
 export const contact = {
   title: { en: "Let's talk", es: 'Hablemos' },
+  cta: {
+    en: 'Hiring for ML infrastructure, MLOps or HPC engineering? Message me on LinkedIn; my CV is one click away.',
+    es: '¿Buscas a alguien para infraestructura de ML, MLOps o ingeniería HPC? Escríbeme por LinkedIn; mi CV está a un clic.',
+  },
 } satisfies Record<string, Localized>;

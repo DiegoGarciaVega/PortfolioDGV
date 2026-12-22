@@ -1,6 +1,7 @@
 ---
 import InlineList from '../ui/InlineList.astro';
 import { skills, type Locale } from '../../data/profile';
+import { toolbox } from '../../data/story';
 import { pick } from '../../i18n';
 
 interface Props {
@@ -10,14 +11,27 @@ interface Props {
 const { locale } = Astro.props;
 /** From the software at the top of the stack to the machines at the bottom. */
 const layers = ['ai', 'languages-data', 'hpc', 'infra'].map((id) => skills.find((group) => group.id === id)!);
+for (const { id, items, proven } of layers) {
+  const missing = proven.filter((item) => !items.includes(item));
+  if (missing.length) throw new Error(`skills.${id}: proven items not in items: ${missing.join(', ')}`);
+}
 ---
 
 <ul class="stack">
   {
-    layers.map(({ label, items, extended = [] }, i) => (
+    layers.map(({ label, items, extended = [], proven }, i) => (
       <li class="layer panel p-5 sm:p-7 md:grid md:grid-cols-[15rem_1fr] md:items-center md:gap-8" style={`--i: ${i}; --tone: var(--q${i + 1})`}>
         <h3 class="mb-4 text-lg font-bold md:mb-0">{pick(label, locale)}</h3>
-        <InlineList items={[...items, ...extended]} />
+        <div class="space-y-4">
+          <div>
+            <p class="mb-2 text-sm font-medium">{pick(toolbox.proven, locale)}</p>
+            <InlineList items={proven} />
+          </div>
+          <div class="also">
+            <p class="mb-2 text-sm text-ink-2">{pick(toolbox.also, locale)}</p>
+            <InlineList items={[...items, ...extended].filter((item) => !proven.includes(item))} />
+          </div>
+        </div>
       </li>
     ))
   }
@@ -30,6 +44,12 @@ const layers = ['ai', 'languages-data', 'hpc', 'infra'].map((id) => skills.find(
 
   .layer + .layer {
     margin-top: 0.6rem;
+  }
+
+  /* Tools without evidence in the work above stay quieter. */
+  .also :global(.tag) {
+    font-size: 0.875rem;
+    color: var(--ink-2);
   }
 
   /* The layers slide into place, one under the other. */

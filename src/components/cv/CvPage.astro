@@ -77,7 +77,30 @@ const allProjects = [
   </header>
 
   <CvSection id="profile" icon="user" title={t(locale, 'cv.profile')}>
-    <p>{[person.pitch, ...person.credentials].map((text) => pick(text, locale)).join(' ')}</p>
+    <p>{pick(person.cvProfile, locale)}</p>
+  </CvSection>
+
+  <CvSection id="experience" icon="briefcase" title={t(locale, 'section.experience')}>
+    {
+      experience.map(({ title, start, end, org, orgUrl, unit, location, summary, bullets }) => (
+        <article class="entry">
+          <div class="head">
+            <h3>{pick(title, locale)}</h3>
+            <p class="date">{formatPeriod(start, end, locale)}</p>
+          </div>
+          <p class="place">
+            {orgUrl ? <ExternalLink href={orgUrl} locale={locale}>{pick(org, locale)}</ExternalLink> : pick(org, locale)}.{' '}
+            <span class="muted font-normal">{sentence(unit && pick(unit, locale), pick(location, locale))}</span>
+          </p>
+          <ul class="bullets">
+            {bullets.map(({ text, level }) => (
+              <li class:list={[level === 'extended' && 'extra']}>{pick(text, locale)}</li>
+            ))}
+          </ul>
+          {summary && <p>{pick(summary, locale)}</p>}
+        </article>
+      ))
+    }
   </CvSection>
 
   <CvSection id="education" icon="school" title={t(locale, 'cv.education')}>
@@ -119,29 +142,6 @@ const allProjects = [
               <span class="muted">{pick(honoursExplainer, locale)}</span>
             </p>
           )}
-        </article>
-      ))
-    }
-  </CvSection>
-
-  <CvSection id="experience" icon="briefcase" title={t(locale, 'section.experience')}>
-    {
-      experience.map(({ title, start, end, org, orgUrl, unit, location, summary, bullets }) => (
-        <article class="entry">
-          <div class="head">
-            <h3>{pick(title, locale)}</h3>
-            <p class="date">{formatPeriod(start, end, locale)}</p>
-          </div>
-          <p class="place">
-            {orgUrl ? <ExternalLink href={orgUrl} locale={locale}>{pick(org, locale)}</ExternalLink> : pick(org, locale)}.{' '}
-            <span class="muted font-normal">{sentence(unit && pick(unit, locale), pick(location, locale))}</span>
-          </p>
-          {summary && <p>{pick(summary, locale)}</p>}
-          <ul class="bullets">
-            {bullets.map(({ text, level }) => (
-              <li class:list={[level === 'extended' && 'extra']}>{pick(text, locale)}</li>
-            ))}
-          </ul>
         </article>
       ))
     }

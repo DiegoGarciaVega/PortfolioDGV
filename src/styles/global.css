@@ -118,6 +118,27 @@
     @apply inline-flex items-center gap-1.5 rounded-full border border-rule bg-raised px-2.5 py-0.5 text-sm;
   }
 
+  /* "Show all" disclosures: a pill-shaped summary whose chevron turns when open. */
+  .reveal > summary {
+    @apply inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-rule bg-raised px-5 py-2 transition-colors;
+  }
+
+  .reveal > summary:hover {
+    @apply border-accent text-accent;
+  }
+
+  .reveal > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .reveal > summary > svg {
+    transition: rotate 0.2s;
+  }
+
+  .reveal[open] > summary > svg {
+    rotate: 180deg;
+  }
+
   .panel {
     @apply rounded-3xl border border-rule bg-surface;
   }

@@ -10,7 +10,7 @@ interface Props {
 const { title, description = momentumHub.intro } = Astro.props;
 ---
 
-<BaseLayout locale="es" title={`${title} — ${momentumHub.title}`} description={description} noindex>
+<BaseLayout locale="es" title={title === momentumHub.title ? title : `${title} — ${momentumHub.title}`} description={description} noindex>
   <div class="wrap pt-14 lg:pt-24">
     <h1 class="max-w-[22ch] text-4xl font-bold tracking-tight">{title}</h1>
     <slot />

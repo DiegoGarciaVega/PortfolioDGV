@@ -25,6 +25,8 @@ const jsonLd = {
   worksFor: { '@type': 'Organization', name: 'CSIC', url: 'https://www.csic.es/' },
   alumniOf: education.map(({ institution }) => ({ '@type': 'CollegeOrUniversity', name: pick(institution, locale) })),
   knowsLanguage: ['es', 'en', 'de'],
+  /** Only what the experience, projects and publications show. */
+  knowsAbout: ['ML infrastructure', 'MLOps', 'High-performance computing (HPC)', 'Platform engineering', 'GPU computing', 'SLURM', 'Docker', 'Proxmox VE', 'Python', 'Quantum machine learning'],
 };
 ---
 

@@ -17,7 +17,7 @@ const links = [
   { href: person.links.linkedin, icon: 'linkedin', label: t(locale, 'hero.linkedin') },
   { href: person.links.github, icon: 'github', label: t(locale, 'hero.github') },
 ] as const;
-const icons = ['file', 'trophy', 'cpu'] as const;
+const icons = ['package', 'file', 'cpu'] as const;
 const counters = { 'data-running': hero.running, 'data-waiting': hero.waiting, 'data-finished': hero.finished };
 ---
 
@@ -25,18 +25,13 @@ const counters = { 'data-running': hero.running, 'data-waiting': hero.waiting, '
   <canvas aria-hidden="true" class="cluster absolute inset-0 h-full w-full"></canvas>
   <div class="wrap relative flex min-h-[min(58rem,96svh)] flex-col justify-center pb-6 pt-10">
     <div class="my-auto max-w-[44rem]">
-      <Image
-        src={portrait}
-        alt={person.name}
-        width={192}
-        height={192}
-        quality={85}
-        loading="eager"
-        class="size-24 rounded-full border-[3px] border-transparent object-cover object-top lg:size-28"
-        style="background: linear-gradient(115deg, #4ade80, #22d3ee, #2563eb) border-box"
-      />
-      <h1 id="name" class="mt-6 text-5xl font-bold tracking-[-0.04em]">{pick(hero.greeting, locale)}</h1>
-      <p class="mt-6 max-w-[33ch] text-xl text-ink-2">
+      {/* The face sits right of centre in the photo, so it is zoomed in towards the face to centre it in the circle. */}
+      <div class="size-24 overflow-hidden rounded-full border-[3px] border-transparent lg:size-28" style="background: linear-gradient(115deg, #4ade80, #22d3ee, #2563eb) border-box">
+        <Image src={portrait} alt={person.name} width={296} height={296} quality={85} loading="eager" class="size-full origin-[100%_54%] scale-[1.21] object-cover object-top" />
+      </div>
+      <p class="mt-6 text-lg font-semibold">{pick(hero.greeting, locale)}</p>
+      <h1 id="name" class="mt-2 text-[2.15rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-4xl">{pick(hero.headline, locale)}</h1>
+      <p class="mt-6 max-w-[52ch] text-lg text-ink-2">
         <strong class="font-semibold text-accent">{pick(person.role, locale)}</strong>
         {pick(hero.lead, locale)}
       </p>

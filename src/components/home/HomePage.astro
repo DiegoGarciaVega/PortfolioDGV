@@ -28,30 +28,33 @@ const project = (id: string) => projects.find((item) => item.id === id)!;
 
 <BaseLayout locale={locale} title={t(locale, 'meta.home.title')} description={t(locale, 'meta.home.description')}>
   <Hero locale={locale} />
+  <Section id="experience" icon="briefcase" title={t(locale, 'section.experience')} intro={pick(story.journey.experienceIntro, locale)}>
+    <Journey locale={locale} part="experience" />
+  </Section>
   <Section id="work" icon="code" title={t(locale, 'section.work')} intro={pick(story.work.intro, locale)}>
     <div class="space-y-10 lg:space-y-16">
+      <CasePlatform project={project('research-platform')} locale={locale} />
       <CasePlazyqml project={project('plazyqml')} locale={locale} />
       <CaseEnergy project={project('energy-aware-cluster')} locale={locale} />
-      <CasePlatform project={project('research-platform')} locale={locale} />
     </div>
-  </Section>
-  <Section id="notes" icon="bulb" title={pick(story.notes.title, locale)} intro={pick(story.notes.intro, locale)}>
-    <FieldNotes locale={locale} />
-  </Section>
-  <Section id="journey" icon="rocket" title={pick(story.journey.title, locale)} intro={pick(story.journey.intro, locale)}>
-    <Journey locale={locale} />
   </Section>
   <Section id="publications" icon="file" title={t(locale, 'nav.publications')} intro={pick(story.publications.intro, locale)}>
     <Publications locale={locale} />
   </Section>
-  <Section id="more" icon="apps" title={t(locale, 'section.moreWork')}>
-    <MoreProjects locale={locale} />
+  <Section id="certifications" icon="badge" title={t(locale, 'nav.certifications')} intro={pick(story.certificates.intro, locale)}>
+    <Certifications locale={locale} />
   </Section>
   <Section id="toolbox" icon="stack" title={pick(story.toolbox.title, locale)} intro={pick(story.toolbox.intro, locale)}>
     <Toolbox locale={locale} />
   </Section>
-  <Section id="certifications" icon="badge" title={t(locale, 'nav.certifications')} intro={pick(story.certificates.intro, locale)}>
-    <Certifications locale={locale} />
+  <Section id="notes" icon="bulb" title={pick(story.notes.title, locale)} intro={pick(story.notes.intro, locale)}>
+    <FieldNotes locale={locale} />
+  </Section>
+  <Section id="education" icon="school" title={pick(story.journey.educationTitle, locale)} intro={pick(story.journey.educationIntro, locale)}>
+    <Journey locale={locale} part="education" />
+  </Section>
+  <Section id="more" icon="apps" title={t(locale, 'section.moreWork')}>
+    <MoreProjects locale={locale} />
   </Section>
   <Section id="about" icon="user" title={pick(story.about.title, locale)}>
     <About locale={locale} />

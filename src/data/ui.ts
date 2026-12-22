@@ -9,9 +9,10 @@ import type { Locale } from './profile';
 const en = {
   'meta.home.title': 'Diego García Vega — AI Systems & HPC Engineer',
   'meta.home.description':
-    'AI Systems & HPC Engineer. I build parallel CPU/GPU execution engines and the clusters, container platforms and virtualized GPU servers they run on. Engineer at CSIC, the Spanish National Research Council.',
-  'meta.cv.title': 'CV — Diego García Vega',
-  'meta.cv.description': 'Curriculum vitae of Diego García Vega, AI Systems & HPC Engineer.',
+    'AI Systems & HPC Engineer at CSIC: ML infrastructure, MLOps, HPC and platform engineering. GPU clusters, container platforms and parallel CPU/GPU engines.',
+  'meta.cv.title': 'Diego García Vega — CV · AI Systems & HPC Engineer',
+  'meta.cv.description':
+    'CV of Diego García Vega, AI Systems & HPC Engineer at CSIC: ML infrastructure, HPC clusters, container platforms and parallel CPU/GPU engines, with publications and certifications.',
   'meta.404.title': 'Page not found — Diego García Vega',
   'meta.404.description': 'This page does not exist. Go to the home page or open the CV of Diego García Vega.',
 
@@ -28,9 +29,11 @@ const en = {
 
   'lang.switch': 'Español',
 
-  'nav.work': 'Work',
+  'nav.experience': 'Experience',
+  'nav.work': 'Projects',
   'nav.notes': 'Field notes',
-  'nav.journey': 'Journey',
+  'nav.education': 'Education',
+  'nav.toolbox': 'Toolbox',
   'nav.publications': 'Publications',
   'nav.certifications': 'Certifications',
   'nav.about': 'About',
@@ -84,7 +87,8 @@ const en = {
   'cv.publications': 'Publications and scientific contributions',
   'cv.skills': 'Technical skills',
 
-  'footer.rights': 'Almost all rights reserved.',
+  'footer.rights': 'All rights reserved.',
+  'footer.alsoHere': 'Also on this page',
   'footer.source': 'Source code on GitHub',
   'footer.builtWith': 'Built with Astro and deployed with GitHub Actions.',
   'footer.momentum': 'Momentum learning log (in Spanish)',
@@ -101,9 +105,10 @@ export type UIKey = keyof typeof en;
 const es: Record<UIKey, string> = {
   'meta.home.title': 'Diego García Vega — Ingeniero de Sistemas de IA y HPC',
   'meta.home.description':
-    'Ingeniero de sistemas de IA y HPC. Construyo motores de ejecución paralela CPU/GPU y los clústeres, plataformas de contenedores y servidores GPU virtualizados en los que se ejecutan. Ingeniero en el CSIC, el Consejo Superior de Investigaciones Científicas.',
-  'meta.cv.title': 'CV — Diego García Vega',
-  'meta.cv.description': 'Currículum de Diego García Vega, ingeniero de sistemas de IA y HPC.',
+    'Ingeniero de Sistemas de IA y HPC en el CSIC: infraestructura de ML, MLOps, HPC e ingeniería de plataformas. Clústeres GPU, plataformas de contenedores y motores paralelos CPU/GPU.',
+  'meta.cv.title': 'Diego García Vega — CV · Ingeniero de Sistemas de IA y HPC',
+  'meta.cv.description':
+    'Currículum de Diego García Vega, ingeniero de sistemas de IA y HPC en el CSIC: infraestructura de ML, clústeres HPC, plataformas de contenedores y motores paralelos CPU/GPU, con publicaciones y certificaciones.',
   'meta.404.title': 'Página no encontrada — Diego García Vega',
   'meta.404.description': 'Esta página no existe. Ve a la página de inicio o abre el CV de Diego García Vega.',
 
@@ -120,9 +125,11 @@ const es: Record<UIKey, string> = {
 
   'lang.switch': 'English',
 
+  'nav.experience': 'Experiencia',
   'nav.work': 'Proyectos',
   'nav.notes': 'Notas',
-  'nav.journey': 'Trayectoria',
+  'nav.education': 'Formación',
+  'nav.toolbox': 'Herramientas',
   'nav.publications': 'Publicaciones',
   'nav.certifications': 'Certificaciones',
   'nav.about': 'Sobre mí',
@@ -176,7 +183,8 @@ const es: Record<UIKey, string> = {
   'cv.publications': 'Publicaciones y contribuciones científicas',
   'cv.skills': 'Competencias técnicas',
 
-  'footer.rights': 'Casi todos los derechos reservados.',
+  'footer.rights': 'Todos los derechos reservados.',
+  'footer.alsoHere': 'También en esta página',
   'footer.source': 'Código fuente en GitHub',
   'footer.builtWith': 'Hecho con Astro y desplegado con GitHub Actions.',
   'footer.momentum': 'Portfolio formativo Momentum',

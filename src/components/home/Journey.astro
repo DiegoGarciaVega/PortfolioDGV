@@ -1,16 +1,19 @@
 ---
 import Icon, { type IconName } from '../ui/Icon.astro';
 import ExternalLink from '../ui/ExternalLink.astro';
+import InlineList from '../ui/InlineList.astro';
 import { education, honoursExplainer, type Locale } from '../../data/profile';
-import { awards, experience } from '../../data/visible';
+import { awards, core, experience } from '../../data/visible';
 import { journey } from '../../data/story';
 import { formatDecimal, formatPeriod, pick, t } from '../../i18n';
 
 interface Props {
   locale: Locale;
+  /** Experience shows the roles with their main achievements open; education shows degrees and awards. */
+  part: 'experience' | 'education';
 }
 
-const { locale } = Astro.props;
+const { locale, part } = Astro.props;
 type Id = keyof typeof journey.text;
 const icons: Record<Id, IconName> = {
   csic: 'briefcase',
@@ -21,14 +24,14 @@ const icons: Record<Id, IconName> = {
   'bsc-informatics': 'school',
 };
 
-const roles = experience.map(({ id, title, org, orgUrl, start, end, summary, bullets }) => ({
+const roles = experience.map(({ id, title, org, orgUrl, start, end, summary, bullets, stack }) => ({
   id: id as Id,
   title,
   place: org,
   href: orgUrl,
   start,
   end,
-  role: { summary, bullets },
+  role: { summary, main: core(bullets), more: bullets.filter(({ level }) => level !== 'core'), stack },
 }));
 const degrees = education.map(({ id, degree, institution, start, end, gpa, notes, thesis, honours }) => ({
   id: id as Id,
@@ -46,10 +49,14 @@ const sentence = (...parts: (string | false | undefined)[]) =>
     .map((part) => `${String(part).replace(/\.$/, '')}.`)
     .join(' ');
 /** Latest first. A role without an end date is the current one. */
-const steps = [
-  ...[...roles, ...degrees].map((step) => ({ ...step, sort: step.end ?? '9999' })),
-  ...awards.map(({ name, issuer, year }) => ({ award: name, place: issuer, year, sort: `${year}-06` })),
-].sort((a, b) => b.sort.localeCompare(a.sort));
+const steps = (
+  part === 'experience'
+    ? roles.map((step) => ({ ...step, sort: step.end ?? '9999' }))
+    : [
+        ...degrees.map((step) => ({ ...step, sort: step.end ?? '9999' })),
+        ...awards.map(({ name, issuer, year }) => ({ award: name, place: issuer, year, sort: `${year}-06` })),
+      ]
+).sort((a, b) => b.sort.localeCompare(a.sort));
 ---
 
 <ol class="path relative space-y-14 pl-14 lg:pl-20">
@@ -84,20 +91,31 @@ const steps = [
             </div>
             <div class="mt-3 lg:mt-0">
               <p class="max-w-[60ch] text-ink-2">{pick(journey.text[step.id], locale)}</p>
+              {'role' in step && step.role.main.length > 0 && (
+                <ul class="mt-4 max-w-[66ch] list-outside list-disc space-y-2 pl-5 marker:text-accent">
+                  {step.role.main.map(({ text }) => (
+                    <li>{pick(text, locale)}</li>
+                  ))}
+                </ul>
+              )}
               <details class="more mt-4">
                 <summary class="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-rule px-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent">
                   <Icon name="down" class="chev size-4" />
                   {pick(journey.details, locale)}
+                  <span class="sr-only">: {pick(step.title, locale)}</span>
                 </summary>
                 <div class="mt-5 max-w-[66ch] space-y-3 text-ink-2">
                   {'role' in step && (
                     <>
                       {step.role.summary && <p>{pick(step.role.summary, locale)}</p>}
-                      <ul class="list-outside list-disc space-y-2 pl-5 marker:text-accent">
-                        {step.role.bullets.map(({ text }) => (
-                          <li>{pick(text, locale)}</li>
-                        ))}
-                      </ul>
+                      {step.role.more.length > 0 && (
+                        <ul class="list-outside list-disc space-y-2 pl-5 marker:text-accent">
+                          {step.role.more.map(({ text }) => (
+                            <li>{pick(text, locale)}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <InlineList items={step.role.stack} label={t(locale, 'project.stack')} />
                     </>
                   )}
                   {'degree' in step && (
