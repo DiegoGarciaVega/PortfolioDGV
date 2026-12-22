@@ -11,14 +11,14 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "0.4.1",
-    "@astrojs/sitemap": "3.6.0",
-    "@astrojs/tailwind": "^6.0.0",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.8",
+    "@astrojs/tailwind": "^6.0.2",
     "@fontsource-variable/onest": "^5.2.5",
-    "astro": "^5.4.3",
-    "sharp": "^0.33.5",
-    "tailwindcss": "^3.4.17",
-    "typescript": "5.3.3"
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19",
+    "typescript": "7.1.2"
   },
   "packageManager": "pnpm@10.6.1+sha512.40ee09af407fa9fbb5fbfb8e1cb40fbb74c0af0c3e10e9224d7b53c7658528615b2c92450e74cfad91e3a2dcafe3ce4050d80bda71d757756d2ce2b66213e9a3",
   "devDependencies": {
